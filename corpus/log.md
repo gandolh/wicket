@@ -358,3 +358,10 @@ is never written or deleted. Store tests and a Playwright carry-over spec cover 
 the new key. brief-board was not updated because brief-board was not available in this session. Ready for deploy:
 `node cli.ts wicket deploy` (web build only). See
 [briefs/done/22-the-colour-mode-is-kept-under-its-own-key.md](briefs/done/22-the-colour-mode-is-kept-under-its-own-key.md).
+
+## [2026-11-28] decision | The docs site stays its own package
+
+In the owner's grill of open questions, the last entry on open-questions.md was settled as a technical call: the
+docs site stays a separate npm package with its own lockfile, which keeps Docusaurus out of the API image's build
+stage. Briefs 19 and 21 deployed in the owner's rollout of 2026-11-28 (0ff109a); brief 20's live check is the
+owner's next step.

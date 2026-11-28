@@ -1,20 +1,20 @@
 ---
-summary: Calls a build made on its own, each taken the conservative way, for the owner to confirm or change. Open as of 2026-11-04: the docs site is a separate package with its own lockfile, not a root workspace as in just-a-bot and trips. The Ollama image question was answered the same day by dropping the backup (decisions.md). Earlier, the owner kept all six calls from the first build (one WICKET_APP_TOKENS secret, the 200-job cap with 503 queue_full, answers kept 10 minutes, a strict body, records kept forever, the backup's context length left at Ollama's default, moot since the backup was dropped), and their history is in log.md.
-updated: 2026-11-04
+summary: Calls a build made on its own, each taken the conservative way, for the owner to confirm or change. Nothing is open since 2026-11-28, when the docs site staying a separate package (not a root workspace) was settled as a technical call. The Ollama image question was answered on 2026-11-04 by dropping the backup, and the owner kept all six calls from the first build; their history is in log.md.
+updated: 2026-11-28
 ---
 
 # Open questions
 
 Delete an entry the moment the owner answers it. Its history goes to `log.md`.
 
-## The docs site is not a workspace
-Taken 2026-11-04. just-a-bot and trips list their `docs-site/` among the root
-workspaces; Wicket's is a separate npm package with its own lockfile. Its
-API image runs `npm ci` over every workspace, so a docs workspace would add a
-manifest copy to the Dockerfile and the whole Docusaurus toolchain to the
-image's build stage. The cost is a second install (`npm ci --prefix
-docs-site`). The alternative is the estate's usual shape, with the
-Dockerfile installing only the server's and shared's dependencies.
+Nothing is open.
+
+## The docs site is not a workspace (settled 2026-11-28)
+Kept as built, as a technical call in the grill of 2026-11-28. The docs site
+stays a separate npm package with its own lockfile. A root workspace would
+put a manifest copy in the API's Dockerfile and the whole Docusaurus
+toolchain in the image's build stage, for no gain in the image. The cost is
+a second install (`npm ci --prefix docs-site`).
 
 ## Earlier calls
 
