@@ -139,7 +139,8 @@ docs site as a separate package.
 
 ## Todos
 
-None. The last one became brief 09 on 2026-11-06 and was built on
+- [Unslop the UI](../todos/unslop-the-ui.md) (2026-12-01): the research is in [ai-tells.md](ai-tells.md), 1 Change finding; it waits for the owner's go.
+- Of the older ones, none is open. The last one became brief 09 on 2026-11-06 and was built on
 2026-11-09: @fastify/static is pinned at 10.1.10 (the owner lifted the
 2026-11-18 date gate and chose the version brief-board ships). Not deployed;
 the owner runs `node cli.ts wicket all` from vps-deploy.
