@@ -365,3 +365,7 @@ In the owner's grill of open questions, the last entry on open-questions.md was 
 docs site stays a separate npm package with its own lockfile, which keeps Docusaurus out of the API image's build
 stage. Briefs 19 and 21 deployed in the owner's rollout of 2026-11-28 (0ff109a); brief 20's live check is the
 owner's next step.
+
+## [2026-12-01] brief | Task 23: Find the AI tells in Wicket's UI text
+
+Filed from the owner's ask of 2026-12-01 to unslop the UIs, one research brief per project with an interface. It reads the UI text against the unslop skill's patterns, presents the findings in `wiki/ui-text.md`, and puts the proposed changes in a todo for the owner's go. No code changes. See [briefs/todo/23-find-the-ai-tells-in-the-ui-text.md](briefs/todo/23-find-the-ai-tells-in-the-ui-text.md).
