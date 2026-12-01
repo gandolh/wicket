@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # AI tells in Wicket's text and look
 
-Research for [brief 23](../briefs/todo/23-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed. The one
+Research for [brief 23](../briefs/done/23-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed. The one
 Change finding is in [the todo](../todos/unslop-the-ui.md), which waits for the owner's go. Quoted strings are copied
 from the source as of 2026-12-01.
 
