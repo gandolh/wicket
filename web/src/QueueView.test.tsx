@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CountsTable, NowServing, RecordsTable, RunningCard, WaitingTable } from "./QueueView";
 
-/** The queue page's pieces as markup: no DOM needed to see what they say. */
 const now = Date.UTC(2026, 10, 4, 12, 0, 0);
 const queue: QueueResponse = {
   serverTime: now,

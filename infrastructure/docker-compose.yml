@@ -1,15 +1,3 @@
-# Wicket: the API. Build context is the repo root (..) because the image needs
-# the root lockfile and every workspace manifest.
-#
-#   docker compose -f infrastructure/docker-compose.yml up -d
-#
-# `.env` in THIS directory is written by the deploy (0600) and is read twice:
-# compose interpolates ${...} below from it, and wicket-api declares it as
-# env_file so the same values reach the process. For a local run,
-# `touch infrastructure/.env` is enough. It is git-ignored because it carries
-# OLLAMA_API_KEY, WICKET_APP_TOKENS and the Ward client key.
-#
-# There is no model on the box: every call goes to Ollama Cloud.
 services:
   wicket-api:
     build:
@@ -25,17 +13,11 @@ services:
       - "127.0.0.1:${WICKET_PORT:-8808}:${WICKET_PORT:-8808}"
     env_file:
       - .env
-    # These beat env_file. A dev .env copied here (HOST=127.0.0.1, a local
-    # WICKET_DB) would otherwise leave the server unreachable or writing
-    # somewhere the volume isn't.
     environment:
       HOST: 0.0.0.0
       PORT: "${WICKET_PORT:-8808}"
       WICKET_DB: /data/wicket.sqlite
     volumes:
-      # The records and the accounts. Bind-mounted from the host so they
-      # survive deploys and "back up Wicket" means one path. Defaults to a
-      # local dir so a dev `compose up` works.
       - ${WICKET_DATA_DIR:-../data}:/data
     restart: unless-stopped
     healthcheck:

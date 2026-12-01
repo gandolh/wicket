@@ -2,27 +2,6 @@ import { pathToFileURL } from "node:url";
 import { Ajv } from "ajv";
 import { liveFormatWanted, loadConfig, loadEnvFile, type CloudSettings } from "./config.js";
 
-/**
- * One live check of `format` against Ollama Cloud: does the cloud honour a
- * JSON schema in `format`, ignore it, or refuse the request? Opt-in: without
- * `WICKET_LIVE_FORMAT=1` it prints one line and sends nothing.
- *
- *     WICKET_LIVE_FORMAT=1 npm run live:format -w @wicket/server     (development, through tsx)
- *     node server/dist/live-format.js                                  (built, as in the container)
- *
- * It sends one `POST /api/chat`, the way the runner sends a job (the model,
- * `stream: false`, `think` when set, the key as a bearer token), with a user
- * message that asks for prose and a schema in `format` that asks for JSON.
- * The two disagree on purpose: JSON matching the schema means the cloud
- * honoured `format`. Wicket's own JSON instruction is left out, so the
- * verdict is about the cloud, not about Wicket's check.
- *
- * It prints the verdict and the evidence: the HTTP status, the answer's first
- * 300 characters, whether it parses as JSON and whether it matches the
- * schema. It never prints the key or a header.
- */
-
-/** Asks for prose, against the schema. */
 export const LIVE_PROMPT =
   "In two sentences, say what the capital of Romania is and roughly how many people live there. " +
   "Answer in plain sentences, not JSON.";
@@ -33,7 +12,6 @@ export const LIVE_SCHEMA = {
   required: ["city", "population"],
 };
 
-/** refused: an HTTP error or an error body. honoured: JSON matching the schema. ignored: anything else. */
 type Verdict = "refused" | "honoured" | "ignored";
 
 const EVIDENCE_LENGTH = 300;
@@ -52,7 +30,6 @@ function parseJson(text: string): unknown {
   }
 }
 
-/** The one request, and the verdict with its evidence as lines to print. Throws when the cloud can't be reached. */
 async function checkFormat(cloud: CloudSettings, doFetch: typeof fetch): Promise<string[]> {
   const body = {
     model: cloud.model,
@@ -95,15 +72,12 @@ async function checkFormat(cloud: CloudSettings, doFetch: typeof fetch): Promise
 }
 
 interface LiveFormatOptions {
-  /** The environment, as `config.ts` reads it; the process's when left out. */
   env?: NodeJS.ProcessEnv;
   print: (line: string) => void;
-  /** Loads the repo's `.env`, after the guard. Left out, nothing is loaded. */
   loadEnv?: () => void;
   fetch?: typeof fetch;
 }
 
-/** The check, guard first. Resolves with the exit code. */
 export async function liveFormat(options: LiveFormatOptions): Promise<number> {
   const { print } = options;
   if (!liveFormatWanted(options.env)) {

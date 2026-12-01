@@ -62,7 +62,6 @@ describe("the theme", () => {
   });
 
   describe("at start", () => {
-    /** Loads the module afresh, as a page load does, with the given stored values. */
     async function start(stored: Record<string, string>) {
       localStorage.clear();
       for (const [key, value] of Object.entries(stored)) localStorage.setItem(key, value);

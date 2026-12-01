@@ -2,10 +2,6 @@ import { expect, test } from "@playwright/test";
 import { stubApi } from "./fixtures";
 import { SCREENS, type Screen } from "./screens";
 
-/**
- * The Floor, screen by screen: every keyboard stop shows a focus ring, nothing moves under reduced motion, and a
- * 390 px phone never scrolls sideways.
- */
 async function open(page: import("@playwright/test").Page, screen: Screen, theme = "light") {
   await page.addInitScript((value) => localStorage.setItem("wicket.theme", value), theme);
   await stubApi(page, screen.queue, screen.session);

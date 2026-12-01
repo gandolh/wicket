@@ -1,20 +1,15 @@
-/* The page's one stylesheet (base-ui rule 5). The layer order comes first: the first @layer statement fixes the order
-   for the whole page. */
 @layer theme, base, vendor, components, utilities;
 
 @import "tailwindcss";
 
-/* The page's faces, self-hosted. The vendor layer sits after base, so the base rules win over a package's CSS. */
 @import "@fontsource/reddit-sans/400.css" layer(vendor);
 @import "@fontsource/reddit-sans/500.css" layer(vendor);
 @import "@fontsource/reddit-sans/700.css" layer(vendor);
 @import "@fontsource/reddit-mono/500.css" layer(vendor);
 @import "@fontsource/reddit-mono/700.css" layer(vendor);
 
-/* The vendored copies (Ward's hooks) are not the page's, so Tailwind doesn't scan them. */
 @source not "../../vendor";
 
-/* dark: follows the theme switch (base-ui rule 14), never the system alone. */
 @custom-variant dark {
   &:where([data-theme="dark"], [data-theme="dark"] *) {
     @slot;
@@ -27,14 +22,6 @@
 }
 
 @theme {
-  /* The small tools' shared token names (wicket, the-board, lantern): a name says the role, never the value, so
-     the page is `bg-page` and text is `text-ink`, with no `bg-bg`. The names are:
-       colours   page surface surface-sunk ink ink-muted line accent danger ok banner-bg banner-text
-       shadow    card          (was --shadow)
-       height    top           (was --top-h)
-     This file is the source of the list; the other two apps copy the names and keep their own values. */
-
-  /* Tailwind's own scales are cleared, so a stray bg-red-500 or text-sm produces nothing. */
   --color-*: initial;
   --text-*: initial;
   --radius-*: initial;
@@ -42,8 +29,6 @@
   --container-*: initial;
   --font-*: initial;
 
-  /* light-dark() holds both themes, and color-scheme on <html> picks one, so no component needs dark:. A plum-tinted
-     grey ladder with a plum accent. */
   --color-page: light-dark(#eeecf0, #121014);
   --color-surface: light-dark(#fdfbfd, #241f27);
   --color-surface-sunk: light-dark(#f4f2f5, #18151a);
@@ -59,25 +44,20 @@
   --color-ok: light-dark(#1b7444, #62c996);
   --color-banner-bg: light-dark(#fbf0c8, #352d16);
   --color-banner-text: light-dark(#574100, #f0d27c);
-  /* Mixes of the above, named once: a success notice, an error notice and Force close's fill. */
   --color-ok-wash: color-mix(in srgb, var(--color-ok) 12%, var(--color-surface));
   --color-danger-wash: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
   --color-scrim: light-dark(rgb(29 25 32 / 0.5), rgb(0 0 0 / 0.62));
 
-  /* Elevation: 1 raised (card, header), 2 overlay (the dialog). Dark has no card shadow: a lighter surface and the
-     line-strong edge carry it. */
   --shadow-card:
     0 1px 2px light-dark(rgb(29 25 32 / 0.12), transparent), 0 2px 8px light-dark(rgb(29 25 32 / 0.06), transparent);
   --shadow-dialog: 0 6px 16px light-dark(rgb(29 25 32 / 0.28), rgb(0 0 0 / 0.6));
 
   --height-top: 56px;
 
-  /* Reddit Sans (400, 500, 700) for every label and title; Reddit Mono for figures only. */
   --font-sans: "Reddit Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "Reddit Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --default-mono-font-family: var(--font-mono);
 
-  /* The named type scale, each with its line height and weight. */
   --text-small: 12px;
   --text-small--line-height: 16px;
   --text-body: 14px;
@@ -101,7 +81,6 @@
 
   --font-weight-title: 700;
 
-  /* The layers: the sticky header, then a dialog's backdrop, then the dialog. */
   --z-index-bar: 3;
   --z-index-backdrop: 20;
   --z-index-dialog: 21;
@@ -113,8 +92,6 @@
   --container-gate: 360px;
 }
 
-/* A scroll box that shows a soft shadow at its foot while there is more below: the shadow is fixed to the box, and a
-   surface-coloured fade scrolls with the content to hide it at the end. */
 @utility scroll-edge {
   background:
     linear-gradient(transparent, var(--color-surface) 70%) 0 100% / 100% 28px no-repeat local,
@@ -123,8 +100,6 @@
 }
 
 @layer base {
-  /* Light on a first visit; the theme switch sets data-theme on <html> (base-ui rule 14), and System lets the
-     operating system pick, live. The tokens are light-dark() pairs, so this is the only place the theme is read. */
   :root {
     color-scheme: light;
   }
@@ -135,7 +110,6 @@
     color-scheme: light dark;
   }
 
-  /* The page's 14 px lives on body, so html keeps the reader's own size and rem utilities measure from it (Q44). */
   body {
     overflow-x: hidden;
     background-color: var(--color-page);

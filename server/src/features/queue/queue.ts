@@ -2,37 +2,13 @@ import { randomUUID } from "node:crypto";
 import { FINAL_STATUSES, type JobRequest, type JobResult, type JobStatus, type JobView } from "@wicket/shared";
 import type { JobRecord, Outcome } from "../records/index.js";
 
-/**
- * The one queue. Every job from every app waits here, first come first
- * served, and exactly one runs at a time, whatever it runs on. It lives in
- * memory only: a restart cancels whatever waits or runs.
- *
- * Running a job means calling the runner (the cloud model) with the job's
- * messages and an abort signal. A cancel (the caller's `DELETE`, a force
- * close, a clear, shutdown) ends the job at once: the signal is aborted, the
- * job is `cancelled`, the next ticket starts, and whatever the runner does
- * after that is ignored.
- *
- * Text stays out of everything kept: the request is dropped the moment a job
- * ends, the answer is held only until the job is forgotten (`keepFinishedMs`
- * after it ends), and the record has neither.
- */
-
-/** What a runner reports while it works, and the signal that stops it. */
 export interface RunContext {
-  /** Aborted when the job is cancelled. A runner must stop on it. */
   signal: AbortSignal;
-  /**
-   * The runner is now asking `model`, once per call it makes; the page shows
-   * the model and the record keeps it and the number of calls.
-   */
   attempt(model: string): void;
 }
 
-/** Runs one job. Throws when no model could answer; the message must never repeat the prompt. */
 export type Runner = (request: JobRequest, context: RunContext) => Promise<JobResult>;
 
-/** The waiting line is full. */
 export class QueueFullError extends Error {
   readonly limit: number;
 
@@ -43,7 +19,6 @@ export class QueueFullError extends Error {
   }
 }
 
-/** The queue has shut down and takes no new jobs. */
 export class QueueClosedError extends Error {
   constructor() {
     super("the queue is shutting down");
@@ -51,7 +26,6 @@ export class QueueClosedError extends Error {
   }
 }
 
-/** Why a job was cancelled, in the words its caller sees as `error`. */
 export const CANCEL_REASONS = {
   caller: "cancelled by the caller",
   forceClose: "force closed from the queue page",
@@ -61,21 +35,14 @@ export const CANCEL_REASONS = {
 
 export interface QueueOptions {
   run: Runner;
-  /** Called once per job when it ends. A throw is logged and ignored. */
   record: (record: JobRecord) => void;
-  /** The first ticket to hand out. */
   firstTicket?: number;
-  /** How many jobs may wait at once. Default 200. */
   maxWaiting?: number;
-  /** How long a finished job (and its answer) is kept for its caller. Default 10 minutes. */
   keepFinishedMs?: number;
-  /** The clock, in epoch milliseconds, for tests. */
   now?: () => number;
-  /** Where a failed record write is reported. */
   onError?: (message: string, error: unknown) => void;
 }
 
-/** The running job, as the queue page shows it. No text. */
 interface RunningJob {
   id: string;
   app: string;
@@ -84,7 +51,6 @@ interface RunningJob {
   startedAt: number;
 }
 
-/** A waiting job, as the queue page shows it. No text. */
 interface WaitingJob {
   id: string;
   app: string;
@@ -102,14 +68,12 @@ interface Job {
   id: string;
   app: string;
   ticket: number;
-  /** The messages, until the job ends. */
   request: JobRequest | undefined;
   status: JobStatus;
   queuedAt: number;
   startedAt: number | null;
   finishedAt: number | null;
   model: string | null;
-  /** How many calls the runner has made to the model. */
   calls: number;
   result: JobResult | undefined;
   error: string | undefined;
@@ -119,7 +83,6 @@ interface Job {
 const DEFAULT_MAX_WAITING = 200;
 const DEFAULT_KEEP_FINISHED_MS = 10 * 60 * 1000;
 
-/** The short message a failed job carries. The runner's own messages never hold the prompt. */
 function failureMessage(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
   return text.length > 500 ? `${text.slice(0, 497)}...` : text;
@@ -150,7 +113,6 @@ export class Queue {
     this.onError = options.onError ?? (() => undefined);
   }
 
-  /** Put a job in line. Throws `QueueFullError` when the line is full. */
   submit(app: string, request: JobRequest): JobView {
     if (this.closed) throw new QueueClosedError();
     this.sweep();
@@ -177,18 +139,12 @@ export class Queue {
     return this.view(job);
   }
 
-  /** The job as its app sees it; undefined for an unknown id, a forgotten job or another app's. */
   get(id: string, app: string): JobView | undefined {
     this.sweep();
     const job = this.jobs.get(id);
     return job && job.app === app ? this.view(job) : undefined;
   }
 
-  /**
-   * The job once its status, position or now serving changes, or as it is
-   * after `ms`. A finished job answers at once. `signal` ends the wait early
-   * (the caller hung up).
-   */
   waitForChange(id: string, app: string, ms: number, signal?: AbortSignal): Promise<JobView | undefined> {
     const first = this.get(id, app);
     if (!first || FINAL_STATUSES.has(first.status) || ms <= 0 || signal?.aborted) return Promise.resolve(first);
@@ -210,7 +166,6 @@ export class Queue {
     });
   }
 
-  /** The caller cancels its own job. A finished job is left as it was. */
   cancel(id: string, app: string): JobView | undefined {
     const job = this.jobs.get(id);
     if (!job || job.app !== app) return undefined;
@@ -218,7 +173,6 @@ export class Queue {
     return this.view(job);
   }
 
-  /** Abort the running job. False when nothing runs. */
   forceClose(): boolean {
     const job = this.running;
     if (!job) return false;
@@ -226,7 +180,6 @@ export class Queue {
     return true;
   }
 
-  /** Drop every waiting job; the running one is left alone. How many were dropped. */
   clear(): number {
     const dropped = this.waiting.splice(0);
     for (const job of dropped) this.settle(job, "cancelled", CANCEL_REASONS.clear);
@@ -234,7 +187,6 @@ export class Queue {
     return dropped.length;
   }
 
-  /** Now serving, the running job and the waiting line, for the queue page. */
   snapshot(): QueueSnapshot {
     this.sweep();
     const running = this.running;
@@ -253,7 +205,6 @@ export class Queue {
     };
   }
 
-  /** Cancel everything and take no more jobs: the server is stopping. */
   close(): void {
     if (this.closed) return;
     this.closed = true;
@@ -282,12 +233,10 @@ export class Queue {
     };
   }
 
-  /** Start the next job if nothing runs. */
   private pump(): void {
     if (this.running || this.closed) return;
     const job = this.waiting.shift();
     if (!job) return;
-    // A waiting job keeps its messages until it ends, so a missing request is a bug.
     const { request } = job;
     if (request === undefined) throw new Error(`job ${job.id} reached the front without its request`);
     const controller = new AbortController();
@@ -320,7 +269,6 @@ export class Queue {
     }
   }
 
-  /** End a job, start the next, tell the waiters. */
   private end(job: Job, status: "done" | "failed" | "cancelled", error?: string): void {
     const at = this.waiting.indexOf(job);
     if (at !== -1) this.waiting.splice(at, 1);
@@ -329,7 +277,6 @@ export class Queue {
     this.changed();
   }
 
-  /** Mark a job finished, abort its request if it was running, and write its record. */
   private settle(job: Job, status: "done" | "failed" | "cancelled", error?: string): void {
     const wasRunning = this.running === job;
     job.status = status;
@@ -360,7 +307,6 @@ export class Queue {
     }
   }
 
-  /** Forget jobs that finished more than `keepFinishedMs` ago, answer and all. */
   private sweep(): void {
     const cutoff = this.now() - this.keepFinishedMs;
     for (const [id, job] of this.jobs) {
@@ -373,7 +319,6 @@ export class Queue {
   }
 }
 
-/** What a long-poll watches: a change in any of these wakes it. */
 function signature(view: JobView): string {
   return `${view.status}|${view.position}|${view.nowServing}`;
 }

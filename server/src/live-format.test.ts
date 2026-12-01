@@ -2,16 +2,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { LIVE_PROMPT, LIVE_SCHEMA, liveFormat } from "./live-format.js";
 import { answer, closeStubs, refuse, stub, type Handler } from "./testing/ollama-stub.js";
 
-/**
- * The live check against the stub Ollama server: one stub answer per verdict,
- * and the guard. No real model is asked, and no `.env` is loaded.
- */
-
 afterEach(closeStubs);
 
 const KEY = "k".repeat(40);
 
-/** Runs the check against `url` with the variable set, and what it printed. */
 async function run(url: string, extra: NodeJS.ProcessEnv = {}): Promise<{ code: number; printed: string[] }> {
   const printed: string[] = [];
   const env = { WICKET_LIVE_FORMAT: "1", OLLAMA_API_KEY: KEY, WICKET_CLOUD_URL: url, ...extra };

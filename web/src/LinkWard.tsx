@@ -6,11 +6,6 @@ import { accountMessage } from "./messages";
 const INPUT =
   "min-h-11 rounded-control border border-line-control bg-surface px-3 text-body font-normal text-ink aria-invalid:border-danger max-[560px]:text-heading";
 
-/**
- * "Link Ward": the account's password, typed again, and the button that
- * sends the browser to Ward with it. A refusal (a wrong password, too many
- * tries) stays here, beside the field, and the field keeps focus.
- */
 export function LinkWard({ link }: { link: ReturnType<typeof useWardLink> }) {
   const [password, setPassword] = useState("");
   const [missing, setMissing] = useState(false);

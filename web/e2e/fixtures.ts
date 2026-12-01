@@ -1,12 +1,5 @@
 import type { Page } from "@playwright/test";
 
-/**
- * The page's stand-in backend: the session, the queue and the records, answered from fixtures, and a frozen clock,
- * so every run draws the same screen. No Wicket and no Ward run. The times are UTC, with the browser pinned to
- * en-US and UTC in the config, so "10:28 AM" reads the same everywhere.
- */
-
-/** The server's clock, and the browser's, for every screen: 10:30:02. */
 const NOW = Date.UTC(2026, 10, 13, 10, 30, 2);
 
 export type QueueState = "busy" | "idle" | "twelve" | "down";
@@ -39,7 +32,6 @@ function queueBody(state: QueueState) {
 
 type Outcome = "ok" | "failed" | "cancelled";
 
-/** [minutes before 10:30, app, model, waited s, ran s, outcome]: a failed call never reached a model. */
 const ROWS: [number, string, string | null, number, number | null, Outcome][] = [
   [2, "shelfmark", MODELS[0], 0, 2, "ok"],
   [9, "just-a-bot", MODELS[1], 1, 3, "ok"],
@@ -90,7 +82,6 @@ function sessionBody(state: SessionState) {
   };
 }
 
-/** Routes the page's requests to the fixtures and freezes the clock. Call before `page.goto`. */
 export async function stubApi(page: Page, queue: QueueState = "busy", session: SessionState = "signed-in") {
   await page.clock.install({ time: NOW });
   await page.clock.setFixedTime(NOW);

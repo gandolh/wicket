@@ -10,25 +10,12 @@ import {
 } from "@wicket/shared";
 import { API_BASE } from "./base";
 
-/**
- * The page's four requests: the queue and the records (read every few
- * seconds), and the two buttons. Answers are parsed with the shared contract,
- * so a server that drifted shows as an error, not as a half-drawn page.
- *
- * A 401 means the session is over (or never was): the listeners hear of it
- * (`auth.ts` asks the server again, and the gate shows the login page), and
- * the request rejects with `Unauthorized`, which the polling does not count
- * as the API being down.
- */
-
-/** The request was refused for want of a session. */
 class Unauthorized extends Error {
   override readonly name = "Unauthorized";
 }
 
 const unauthorizedListeners = new Set<() => void>();
 
-/** Hear of every 401. Returns a function that stops listening. */
 export function onUnauthorized(listener: () => void): () => void {
   unauthorizedListeners.add(listener);
   return () => {
@@ -59,12 +46,10 @@ export function fetchRecords(signal?: AbortSignal): Promise<RecordsResponse> {
   return request("GET", "/v1/records?limit=50", (v) => recordsResponseSchema.parse(v), signal);
 }
 
-/** Force close: abort the running call. `closed` is false when nothing was running. */
 export function forceClose(): Promise<ForceCloseResponse> {
   return request("POST", "/v1/queue/running/cancel", (v) => forceCloseResponseSchema.parse(v));
 }
 
-/** Clear queue: drop every waiting ticket. */
 export function clearQueue(): Promise<ClearResponse> {
   return request("POST", "/v1/queue/clear", (v) => clearResponseSchema.parse(v));
 }

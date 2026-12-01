@@ -3,7 +3,6 @@ import { expect, test, type Page } from "@playwright/test";
 const LIGHT_PAGE = "rgb(238, 236, 240)";
 const DARK_PAGE = "rgb(18, 16, 20)";
 
-/** The account page, signed in, with the API mocked. */
 async function openAccount(page: Page) {
   await page.route("**/wicket-api/auth/session", (route) =>
     route.fulfill({
@@ -32,7 +31,6 @@ test("Dark is set before the first paint, and survives a reload", async ({ page 
   await page.getByRole("radio", { name: "Dark" }).click();
   await expect(page.locator("body")).toHaveCSS("background-color", DARK_PAGE);
 
-  // The attribute is there before the module script runs: read it at the first moment the document exists.
   await page.addInitScript(() => {
     document.addEventListener("readystatechange", () => {
       (window as unknown as { seen: string | undefined }).seen ??= document.documentElement.dataset["theme"];
@@ -56,7 +54,6 @@ test("a bare theme carries over once, with no flash, and the bare key is never w
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(await page.evaluate(() => localStorage.getItem("wicket.theme"))).toBe("dark");
 
-  // Another app flips the bare key; Wicket keeps its own.
   await page.evaluate(() => localStorage.setItem("theme", "light"));
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

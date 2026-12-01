@@ -13,13 +13,11 @@ const ORIGIN = "http://localhost:5179";
 const PREFIX = "/wicket-api/auth";
 const PASSWORD = "p".repeat(12);
 
-/** A client key Ward would have issued: an Ed25519 private JWK, base64url. */
 function clientKey(): string {
   const jwk = { ...generateKeyPairSync("ed25519").privateKey.export({ format: "jwk" }), kid: "test-key" };
   return Buffer.from(JSON.stringify(jwk)).toString("base64url");
 }
 
-/** Ward's discovery document, the only thing a link start asks of Ward. */
 const fakeWard: typeof fetch = (input) => {
   const url = String(input instanceof Request ? input.url : input);
   if (!url.endsWith("/.well-known/openid-configuration")) return Promise.resolve(new Response("{}", { status: 404 }));

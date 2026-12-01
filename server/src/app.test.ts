@@ -185,8 +185,8 @@ describe("jobs", () => {
   it("answers 503 queue_full when the line is full", async () => {
     await app.close();
     await start({ maxWaiting: 1 });
-    await submit(); // runs
-    await submit(); // waits
+    await submit();
+    await submit();
     const res = await submit();
     expect(res.statusCode).toBe(503);
     expect(res.json<ErrorBody>().code).toBe("queue_full");
@@ -234,7 +234,6 @@ describe("records", () => {
         done();
       },
     });
-    // The test's own handle on the same file, passed in, so it can read the records back.
     const recordsDb = openDatabase(dbPath);
     const records = new Records(recordsDb);
     try {
@@ -245,7 +244,6 @@ describe("records", () => {
       calls[0]!.answer({ text: answer });
       await settle();
       expect((await call({ url: `/v1/jobs/${id}`, headers: BOT })).json<JobView>().result?.text).toBe(answer);
-      // A cancelled and a failed one too.
       const cancelled = (await submit(`${prompt}-cancelled`)).json<JobView>();
       await call({ method: "DELETE", url: `/v1/jobs/${cancelled.id}`, headers: BOT });
       await submit(`${prompt}-failed`);
@@ -282,7 +280,6 @@ describe("records", () => {
     } finally {
       if (recordsDb.open) recordsDb.close();
       rmSync(dir, { recursive: true, force: true });
-      // afterEach closes again; a closed app closes quietly.
     }
   });
 
@@ -294,7 +291,7 @@ describe("records", () => {
       await start({ dbPath });
       await submit();
       await submit();
-      await app.close(); // cancels and records both
+      await app.close();
       await start({ dbPath });
       expect((await submit()).json<JobView>().ticket).toBe(3);
     } finally {

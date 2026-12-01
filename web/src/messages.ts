@@ -1,14 +1,7 @@
 import type { AuthError } from "../vendor/ward/ward-auth-react.js";
 
-/**
- * Wicket's words for the codes the auth hooks hand back. The library names
- * the failure and the app says it; an error names the problem, then what to
- * do. A code this list doesn't know reads like `unknown`.
- */
-
 const UNREACHABLE = "Wicket can't be reached. Check your connection and try again.";
 
-/** "45 seconds", "10 minutes". */
 function waitText(seconds: number): string {
   if (seconds < 90) {
     const whole = Math.max(1, Math.ceil(seconds));
@@ -17,7 +10,6 @@ function waitText(seconds: number): string {
   return `${Math.ceil(seconds / 60)} minutes`;
 }
 
-/** A failed sign-in with a password. */
 export function loginMessage(error: AuthError): string {
   switch (error.code) {
     case "invalid_credentials":
@@ -35,7 +27,6 @@ export function loginMessage(error: AuthError): string {
   }
 }
 
-/** A failed "Sign in with Ward": from the button, or from Ward sending the browser back (`?ward_error=`). */
 export function wardSignInMessage(error: AuthError): string {
   switch (error.code) {
     case "access_denied":
@@ -53,7 +44,6 @@ export function wardSignInMessage(error: AuthError): string {
   }
 }
 
-/** Why the last session ended, shown on the login page. Nothing for a plain sign-out. */
 export function sessionReasonMessage(reason: string | undefined): string | null {
   switch (reason) {
     case "ward_unavailable":
@@ -67,7 +57,6 @@ export function sessionReasonMessage(reason: string | undefined): string | null 
   }
 }
 
-/** What linking Ward or signing out said went wrong, on the account page. */
 export function accountMessage(error: AuthError): string {
   switch (error.code) {
     case "invalid_credentials":

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import css from "./index.css?inline";
 
-/** The page's stylesheet as the Tailwind plugin builds it: the tokens exist, and Tailwind's own scales don't. */
 describe("the page's stylesheet", () => {
   it("builds the page's tokens as utilities", () => {
     for (const utility of [".bg-surface-sunk", ".text-ink-muted", ".border-line", ".shadow-card"])

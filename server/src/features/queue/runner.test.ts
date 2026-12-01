@@ -6,11 +6,6 @@ import type { JobRecord } from "../records/index.js";
 import { Queue, type RunContext } from "./queue.js";
 import { createRunner, NO_KEY_ERROR } from "./runner.js";
 
-/**
- * The cloud runner against stub Ollama servers on loopback. No real model is
- * ever asked.
- */
-
 afterEach(closeStubs);
 
 const PROMPT = "PROMPT-a-flat-near-the-park-5e1b";
@@ -21,7 +16,6 @@ function cloudAt(url: string, timeoutMs = 2_000): CloudSettings {
   return { url, model: "gpt-oss:120b", apiKey: KEY, timeoutMs };
 }
 
-/** A context for calling the runner directly; records each model asked. */
 function context(signal = new AbortController().signal): RunContext & { attempts: string[] } {
   const attempts: string[] = [];
   return { signal, attempts, attempt: (model) => void attempts.push(model) };
@@ -72,7 +66,6 @@ describe("the cloud", () => {
     expect(logged).toEqual([]);
   });
 
-  /** A stub that answers with `message` as Ollama's reply message. */
   function reply(message: Record<string, unknown>): Handler {
     return (_req, res) => {
       res.writeHead(200, { "content-type": "application/json" });
@@ -109,12 +102,10 @@ describe("the cloud", () => {
 describe("the answer's format", () => {
   const SCHEMA = { type: "object", properties: { rooms: { type: "integer" } }, required: ["rooms"] };
 
-  /** A stub that answers from `answers` in turn. */
   function answering(...answers: string[]): Handler {
     return (_req, res) => answer(res, answers.shift() ?? "no more answers");
   }
 
-  /** The body of the `n`th request the stub saw. */
   function bodyOf(cloud: { seen: { body: Record<string, unknown> }[] }, n: number): Record<string, unknown> {
     const seen = cloud.seen[n];
     if (!seen) throw new Error(`the stub saw no request ${n}`);
@@ -245,7 +236,6 @@ describe("the answer's format", () => {
   });
 
   it("the time limit covers both calls", async () => {
-    // Each answer alone is inside the limit; the two together are not.
     const cloud = await stub();
     let calls = 0;
     cloud.handle((_req, res) => {
@@ -302,7 +292,7 @@ describe("failing", () => {
 
   it("fails when the cloud takes too long, and aborts its request", async () => {
     const cloud = await stub();
-    cloud.handle(() => undefined); // never answers
+    cloud.handle(() => undefined);
     const run = createRunner({ cloud: cloudAt(cloud.url, 100) });
     await expect(run(ask, context())).rejects.toThrow(/^the cloud model took longer than 0 s$/);
     await cloud.hungUp;
@@ -324,7 +314,6 @@ describe("failing", () => {
 
   it("never puts the prompt in the log", async () => {
     const cloud = await stub();
-    // An Ollama that quoted the prompt back would still not reach the log.
     cloud.handle((_req, res) => refuse(res, 503, `overloaded while reading ${PROMPT}`));
     const logged: string[] = [];
     const run = createRunner({ cloud: cloudAt(cloud.url), log: { error: (m) => logged.push(m) } });
@@ -342,7 +331,6 @@ describe("in the queue", () => {
     return { queue, records };
   }
 
-  /** The job once it has finished. */
   async function finished(queue: Queue, id: string): Promise<JobView | undefined> {
     for (;;) {
       const view = await queue.waitForChange(id, "app", 1_000);

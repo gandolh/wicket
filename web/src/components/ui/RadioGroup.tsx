@@ -9,19 +9,13 @@ interface RadioOption<Value extends string> {
 }
 
 export interface RadioGroupProps<Value extends string> {
-  /** Names the group for a screen reader; shown only in the `list` look. */
   label: ReactNode;
   options: readonly RadioOption<Value>[];
   value: Value;
   onValueChange: (value: Value) => void;
-  /** `list` stacks radios with dots; `segmented` draws one row of buttons, for a filter. */
   look?: "list" | "segmented";
 }
 
-/**
- * One choice from a few. Tab enters the group, and the arrow keys move and
- * choose: for a filter, and for a setting kept on the device.
- */
 export function RadioGroup<Value extends string>({
   label,
   options,

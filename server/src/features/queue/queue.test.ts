@@ -113,7 +113,6 @@ describe("the queue", () => {
     expect(queue.cancel(a.id, "app")).toMatchObject({ status: "cancelled", error: CANCEL_REASONS.caller });
     expect(signal.aborted).toBe(true);
     expect(calls).toHaveLength(2);
-    // Whatever the aborted runner does afterwards changes nothing.
     calls[0]!.answer({ text: "too late" });
     await settle();
     expect(queue.get(a.id, "app")).toMatchObject({ status: "cancelled" });
@@ -158,7 +157,7 @@ describe("the queue", () => {
 
   it("refuses a job when the line is full", () => {
     const { queue } = setup({ maxWaiting: 2 });
-    queue.submit("app", ask()); // runs
+    queue.submit("app", ask());
     queue.submit("app", ask());
     queue.submit("app", ask());
     expect(() => queue.submit("app", ask())).toThrow(QueueFullError);

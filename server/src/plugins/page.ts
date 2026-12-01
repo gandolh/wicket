@@ -6,19 +6,10 @@ import { pathOf } from "../lib/paths.js";
 import { notFound } from "./errors.js";
 
 export interface PageOptions {
-  /** The built page; skipped when unset or when the directory does not exist. */
   webDist: string | undefined;
-  /** The page's base path, with a trailing slash. */
   webBase: string;
 }
 
-/**
- * The built page at `webBase` (in production Caddy serves it instead), `/`
- * redirecting there, and the 404 handler: any other `GET` under `webBase` is
- * the page too (`index.html`, so the page's own routes load), and the rest is
- * the contract's 404. Registered last, wrapped in fastify-plugin so the 404
- * handler is the root's.
- */
 const page: FastifyPluginAsync<PageOptions> = async (app, { webDist, webBase }) => {
   const serving = webDist !== undefined && existsSync(webDist);
   if (serving) await app.register(fastifyStatic, { root: webDist, prefix: webBase });

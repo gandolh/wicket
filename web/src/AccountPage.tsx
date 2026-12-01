@@ -7,13 +7,6 @@ import { LinkWard } from "./LinkWard";
 import { accountMessage } from "./messages";
 import { navigate } from "./route";
 
-/**
- * The account page: who is signed in and how, "Link Ward" (with the account's
- * password, typed again) when the server has Ward and this account has none,
- * and sign-out. Nothing here changes the
- * queue. A Ward link comes back here as `?ward=linked` or `?ward_error=…`,
- * which `useWardResult` reads.
- */
 export function AccountPage() {
   const session = useSession();
   const link = useWardLink();

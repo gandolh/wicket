@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { QueueState, SessionState } from "./fixtures";
 
-/** Every screen the specs walk: its address, the stubbed state behind it, and the click that opens it. */
 export interface Screen {
   name: string;
   path: string;

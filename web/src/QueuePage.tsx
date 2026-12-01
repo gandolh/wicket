@@ -12,7 +12,6 @@ import { navigate, pathOf } from "./route";
 import { clock } from "./time";
 import { useNow, usePolling } from "./usePolling";
 
-/** How often the page asks: the queue moves fast, the records slowly. */
 const QUEUE_MS = 2_000;
 const RECORDS_MS = 10_000;
 
@@ -23,11 +22,6 @@ const PERIODS = [
   { value: "week", label: "Last 7 days" },
 ] as const;
 
-/**
- * The queue page: now serving, the running call with Force close, the waiting
- * tickets with Clear queue, and the recent calls. Plain sections and tables,
- * the way any admin page looks.
- */
 export function QueuePage() {
   const queue = usePolling(fetchQueue, QUEUE_MS);
   const records = usePolling(fetchRecords, RECORDS_MS);
@@ -36,7 +30,6 @@ export function QueuePage() {
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
 
   const data = queue.data;
-  // The server's clock now: its time at the answer, plus what passed here since.
   const serverNow = data && queue.fetchedAt ? data.serverTime + (now - queue.fetchedAt.getTime()) : now;
   const waiting = data?.waiting.length ?? 0;
 
@@ -48,7 +41,6 @@ export function QueuePage() {
     try {
       setNotice({ text: await action(), error: false });
     } catch (error) {
-      // A 401 is the gate's to handle; anything else is said here.
       if ((error as Error).name !== "Unauthorized")
         setNotice({ text: "That didn't work. Wicket may be down; try again.", error: true });
     }
@@ -243,7 +235,6 @@ export function QueuePage() {
   );
 }
 
-/** The signed-in user's name in the header, leading to the account page. */
 function AccountLink() {
   const session = useSession();
   const name = session.status === "signed_in" ? session.user.username : "Account";

@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
-/**
- * Contrast over the tokens as the stylesheet holds them: every text pair clears 4.5:1, every icon, edge and ring
- * pair clears 3:1, in both themes. The pairs are the ones the page draws; the mixes (a notice's wash) are computed
- * the way `color-mix(in srgb)` does.
- */
 const css = readFileSync(new URL("./index.css", import.meta.url), "utf8");
 
 type Theme = "light" | "dark";
@@ -17,7 +12,6 @@ function token(name: string, theme: Theme): string {
   return (theme === "light" ? match[1] : match[2]) as string;
 }
 
-/** A token over the surface, mixed at `percent`, as the wash tokens are. */
 function wash(name: string, theme: Theme, percent = 12): [number, number, number] {
   const top = rgb(token(name, theme));
   const base = rgb(token("surface", theme));

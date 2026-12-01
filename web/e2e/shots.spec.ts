@@ -4,10 +4,6 @@ import { test } from "@playwright/test";
 import { stubApi } from "./fixtures";
 import { SCREENS } from "./screens";
 
-/**
- * Screenshots of every screen, for comparing a build with its comps. Skipped unless SHOTS_DIR names a folder
- * (outside git): `SHOTS_DIR=<folder> npx playwright test shots`.
- */
 const DIR = process.env["SHOTS_DIR"] ?? "";
 const WIDTHS = [
   { name: "1280", width: 1280, height: 800 },

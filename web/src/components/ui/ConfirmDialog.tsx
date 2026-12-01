@@ -2,16 +2,8 @@ import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { useRef, useState, type ReactNode } from "react";
 import { buttonClass, type ButtonVariant } from "./buttonClass";
 
-/** The dialog's two buttons: 44 px tall, and 48 px sharing the row on a phone. */
 const ACTION = "min-h-11 px-5 max-[560px]:min-h-12 max-[560px]:flex-1 max-[560px]:text-heading";
 
-/**
- * A button that asks first: a Base UI `AlertDialog` saying what happens to
- * the callers, with Cancel focused (`initialFocus`, so it holds if the markup
- * changes) and the action on the right. The action
- * runs once, the dialog closes when it settles, and the page reports the
- * outcome (`onDone`).
- */
 export function ConfirmDialog({
   label,
   title,
@@ -27,7 +19,6 @@ export function ConfirmDialog({
   description: ReactNode;
   confirmLabel: string;
   danger?: boolean;
-  /** The trigger's look, where it differs from the dialog's (a tinted Force close). */
   triggerVariant?: ButtonVariant;
   triggerClassName?: string;
   run: () => Promise<void>;

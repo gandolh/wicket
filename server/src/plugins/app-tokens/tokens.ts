@@ -1,23 +1,9 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
-/**
- * The apps' bearer tokens. `WICKET_APP_TOKENS` is `app=token,app=token`: the
- * name before the first `=`, the token after it (so a base64 token's padding
- * is fine), entries separated by commas. Each app has its own token, and the
- * token is how Wicket knows which app a call came from.
- *
- * Only SHA-256 digests are kept, and a check compares the presented token's
- * digest with every app's in constant time, without stopping at a match, so
- * the time taken says nothing about which app (or whether any) matched.
- */
-
-/** The shortest token accepted: `openssl rand -hex 32` makes 64 characters. */
 const MIN_TOKEN_LENGTH = 32;
 
-/** An app name: lowercase words joined by dashes, like `just-a-bot`. */
 const APP_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** `WICKET_APP_TOKENS` cannot be used. The message never repeats a token. */
 export class TokenConfigError extends Error {
   constructor(message: string) {
     super(message);
@@ -36,16 +22,10 @@ export class AppTokens {
     this.digests = digests;
   }
 
-  /** The configured app names, in the order given. */
   get apps(): string[] {
     return [...this.digests.keys()];
   }
 
-  /**
-   * Parse `WICKET_APP_TOKENS`. Empty or unset means no app gets in. Every
-   * problem is reported at once, naming the entry by its app name or its
-   * place in the list, never by its token.
-   */
   static parse(value: string | undefined): AppTokens {
     const digests = new Map<string, Buffer>();
     const seen = new Set<string>();
@@ -90,14 +70,12 @@ export class AppTokens {
     return new AppTokens(digests);
   }
 
-  /** The app an `Authorization: Bearer <token>` header names, or undefined. */
   appFor(header: string | undefined): string | undefined {
     const token = /^Bearer\s+(\S+)\s*$/i.exec(header ?? "")?.[1];
     if (token === undefined) return undefined;
     const presented = digest(token);
     let found: string | undefined;
     for (const [name, expected] of this.digests) {
-      // No early exit: every app's digest is compared on every call.
       if (timingSafeEqual(presented, expected) && found === undefined) found = name;
     }
     return found;

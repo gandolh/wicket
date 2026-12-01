@@ -3,23 +3,16 @@ import type { Db } from "../../db/open.js";
 
 export type { Outcome };
 
-/**
- * One finished job, as kept: who, which ticket, which model and how long it
- * took. Never any text; see `db/open.ts`.
- */
 export interface JobRecord {
   app: string;
   ticket: number;
-  /** The model asked; null if the job never ran. */
   model: string | null;
-  /** How many calls the job made to the model: 0 if it never reached one, 2 when a format retry asked again. */
   calls: number;
   outcome: Outcome;
   queuedAt: number;
   startedAt: number | null;
   finishedAt: number;
   waitMs: number;
-  /** Null if the job never ran. */
   runMs: number | null;
 }
 
@@ -57,7 +50,6 @@ function fromRow(row: Row): StoredRecord {
   };
 }
 
-/** The records table: written once per finished job, read by the page. */
 export class Records {
   private readonly insert;
   private readonly maxTicketStmt;
@@ -88,17 +80,14 @@ export class Records {
     this.insert.run(record);
   }
 
-  /** The highest ticket ever recorded, so a restart keeps counting up. */
   maxTicket(): number {
     return (this.maxTicketStmt.get() as { max: number }).max;
   }
 
-  /** The newest records first. */
   recent(limit: number): StoredRecord[] {
     return (this.recentStmt.all(limit) as Row[]).map(fromRow);
   }
 
-  /** Per app, the calls that finished at or after `since` (epoch milliseconds). */
   countsSince(since: number): AppCounts[] {
     return (this.countsStmt.all(since) as AppCounts[]).map((row) => ({
       app: row.app,

@@ -1,12 +1,3 @@
-/*
- * The site's theme on Infima's tokens, in the queue page's palette (its
- * styles.css): the same blue accent, navy text and grey ground. Light only;
- * the block also covers [data-theme='dark'], so a crafted
- * `?docusaurus-data-theme=dark` cannot repaint the site.
- *
- * The accent ramp is #0c66e4 darkened and lightened by 10/15/30% lightness.
- */
-
 :root,
 :root[data-theme='light'],
 :root[data-theme='dark'] {
@@ -32,13 +23,10 @@
   --docusaurus-highlighted-code-line-bg: rgba(9, 30, 66, 0.06);
 }
 
-/* Prose links only: --ifm-link-decoration would underline the sidebar too. */
 .markdown a {
   text-underline-offset: 0.18em;
 }
 
-/* "You are here". Not .menu__link--active: Infima also puts that on the parent
-   category of the current page. */
 .menu__link[aria-current='page'] {
   font-weight: 600;
 }
@@ -47,7 +35,6 @@
   font-variant-ligatures: none;
 }
 
-/* The landing's short fact list. */
 .doc-facts {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -62,7 +49,6 @@
   margin: 0;
 }
 
-/* Screenshots and the diagram: framed like the page's cards. */
 .markdown img {
   border: 1px solid #dfe1e6;
   border-radius: 8px;

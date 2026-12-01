@@ -5,22 +5,13 @@ import { EmptyRow, Table, Td, Th } from "./components/Table";
 import { cn } from "./lib/cn";
 import { duration, when } from "./time";
 
-/**
- * The queue page's pieces, drawn from props only: no fetching, no hooks with
- * effects, so the tests render them to markup. `serverNow` is the server's
- * clock as of now (its `serverTime` plus what passed since), so times waited
- * and elapsed don't depend on the browser's clock being right.
- */
-
 const OUTCOME_LABEL: Record<RecordView["outcome"], string> = { ok: "OK", failed: "Failed", cancelled: "Cancelled" };
-// OK and Cancelled stay regular; only a failure is loud.
 const OUTCOME_CLASS: Record<RecordView["outcome"], string> = {
   ok: "text-ok",
   failed: "font-bold text-danger",
   cancelled: "text-ink-muted",
 };
 
-/** A duration as figures in the mono face and its units in the page's own face, muted: "1 min 05 s". */
 function Dur({ ms, className }: { ms: number; className?: string }) {
   return (
     <>
@@ -42,12 +33,10 @@ function Dur({ ms, className }: { ms: number; className?: string }) {
   );
 }
 
-/** What stands where a record has no model or no run time: the call never started. */
 function NotStarted() {
   return <span className="font-sans font-normal text-ink-muted">not started</span>;
 }
 
-/** Waiting's numeral and Running's facts, in one card: the live state of the queue. */
 export function LiveCard({ children }: { children: ReactNode }) {
   return (
     <section
@@ -59,7 +48,6 @@ export function LiveCard({ children }: { children: ReactNode }) {
   );
 }
 
-/** The big number: which ticket the counter is on, and how many wait. */
 export function NowServing({ queue }: { queue: QueueResponse }) {
   const waiting = queue.waiting.length;
   return (
@@ -83,7 +71,6 @@ export function NowServing({ queue }: { queue: QueueResponse }) {
   );
 }
 
-/** The running call, with its force-close button passed in as `action`. */
 export function RunningCard({
   running,
   serverNow,
@@ -119,7 +106,6 @@ export function RunningCard({
   );
 }
 
-/** The waiting tickets, oldest first, as the queue holds them. The body scrolls inside its card when it is long. */
 export function WaitingTable({ waiting, serverNow }: { waiting: WaitingJob[]; serverNow: number }) {
   if (waiting.length === 0) return <EmptyRow>Nobody waiting.</EmptyRow>;
   return (
@@ -153,7 +139,6 @@ export function WaitingTable({ waiting, serverNow }: { waiting: WaitingJob[]; se
   );
 }
 
-/** Calls per app over one window. */
 export function CountsTable({ counts }: { counts: AppCounts[] }) {
   if (counts.length === 0) return <EmptyRow>No calls in this period.</EmptyRow>;
   return (
@@ -190,10 +175,6 @@ export function CountsTable({ counts }: { counts: AppCounts[] }) {
   );
 }
 
-/**
- * The newest calls first. Names and numbers only: Wicket keeps no text. By the width of its own card: a table from
- * 620 px, list rows below (two lines from 480 px).
- */
 export function RecordsTable({ records, now }: { records: RecordView[]; now: number }) {
   if (records.length === 0) return <EmptyRow>No calls yet.</EmptyRow>;
   return (

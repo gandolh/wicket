@@ -15,7 +15,6 @@ let app: FastifyInstance;
 let calls: StubCall[];
 let logged: string;
 
-/** The whole app with a stub runner, every log line kept in `logged`. */
 async function start(): Promise<void> {
   const stub = stubRunner();
   calls = stub.calls;
@@ -68,7 +67,6 @@ describe("the job routes' schemas", () => {
         payload: { messages: [{ role: "user", content: "hello" }] },
       })
     ).json<JobView>();
-    // A runner that broke its contract: a model that isn't a name.
     calls[0]!.answer({ text: "ANSWER-three-rooms-second-floor", model: 7 as unknown as string });
     await settle();
     const res = await app.inject({ url: `/v1/jobs/${id}`, headers: BOT });

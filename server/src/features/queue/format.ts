@@ -1,29 +1,13 @@
 import type { Format, Message } from "@wicket/shared";
 import { Ajv, type ErrorObject, type ValidateFunction } from "ajv";
 
-/**
- * What Wicket guarantees about an answer's shape, the same for every caller.
- * A `"plain"` job (or one with no `format`) gets the answer as the model
- * wrote it, and nothing here runs. A `"json"` job gets a JSON object or
- * array; a schema job gets JSON that matches the schema. For those two, the
- * conversation ends with a system message saying so, the answer is checked,
- * and a wrong answer goes back to the model once, with what was wrong. A
- * second wrong answer fails the job as `format_mismatch`.
- *
- * Nothing the model wrote reaches the caller's error: it names what was wrong
- * (not JSON, or a schema error's path and keyword), never the answer.
- */
-
-/** A format whose answer Wicket checks. */
 export type CheckedFormat = Exclude<Format, "plain">;
 
 export function isChecked(format: Format | undefined): format is CheckedFormat {
   return format !== undefined && format !== "plain";
 }
 
-/** A job that failed for its format. The message is the caller's whole error. */
 export class FormatFailure extends Error {
-  /** For the log: `format_mismatch` or `bad-schema`. */
   readonly kind: string;
 
   constructor(kind: string, message: string) {
@@ -33,14 +17,8 @@ export class FormatFailure extends Error {
   }
 }
 
-/** One call to the model with these messages, passing `format` on. Resolves with the answer's text. */
 export type Ask = (messages: Message[], format: CheckedFormat) => Promise<string>;
 
-/**
- * A checked job: the conversation plus the format's instruction, then the
- * check, and on a wrong answer one more call with the answer and what was
- * wrong. Resolves with the checked JSON, re-serialised.
- */
 export async function answerInFormat(format: CheckedFormat, messages: Message[], ask: Ask): Promise<string> {
   const check = checker(format);
   const conversation = [...messages, instruction(format)];
@@ -60,7 +38,6 @@ export async function answerInFormat(format: CheckedFormat, messages: Message[],
 
 const JSON_ONLY = "Answer with JSON only: no prose before or after it, and no Markdown code fences.";
 
-/** The system message a checked job's conversation ends with. */
 function instruction(format: CheckedFormat): Message {
   const content =
     format === "json"
@@ -69,11 +46,8 @@ function instruction(format: CheckedFormat): Message {
   return { role: "system", content };
 }
 
-/** Why an answer failed its check. */
 interface Mismatch {
-  /** The user message that asks the model again. Sent once, never kept. */
   retry: string;
-  /** The failed job's error. Never any of the answer's text. */
   error: string;
 }
 
@@ -89,13 +63,10 @@ const NOT_OBJECT: Mismatch = {
   error: "the model's answer was not a JSON object or array after one retry",
 };
 
-/** How many schema errors the retry message names. */
 const RETRY_ERRORS = 3;
 
-/** The longest path a failed job's error quotes. */
 const PATH_LENGTH = 60;
 
-/** One fenced block around the whole answer, with or without a language: ```json ... ```. */
 const FENCE = /^```[^\n`]*\n([\s\S]*?)\n?```$/;
 
 function unfence(answer: string): string {
@@ -104,7 +75,6 @@ function unfence(answer: string): string {
   return inner === undefined ? trimmed : inner.trim();
 }
 
-/** The answer check for one job. A schema is compiled once, here, before any call. */
 function checker(format: CheckedFormat): (answer: string) => Checked {
   const validate = format === "json" ? undefined : compile(format);
   const names = format === "json" ? new Set<string>() : declaredNames(format);
@@ -125,8 +95,6 @@ function checker(format: CheckedFormat): (answer: string) => Checked {
 }
 
 function compile(schema: Record<string, unknown>): ValidateFunction {
-  // A fresh instance per job: a schema's `$id` stays registered with its instance, and a later job sending the same
-  // `$id` would be refused. `logger: false` keeps ajv's warnings (an unknown `format` keyword) out of the log.
   const ajv = new Ajv({ strict: false, allErrors: true, logger: false });
   try {
     return ajv.compile(schema);
@@ -146,11 +114,6 @@ function schemaMismatch(errors: ErrorObject[], names: ReadonlySet<string>): Mism
   };
 }
 
-/**
- * The error's place in the answer, for the caller. A segment the schema
- * doesn't name (a key the model chose, under `additionalProperties` or
- * `patternProperties`) is answer text, so it shows as `*`.
- */
 function where(error: ErrorObject, names: ReadonlySet<string>): string {
   if (error.instancePath === "") return "the root";
   const segments = error.instancePath.split("/").slice(1);
@@ -163,7 +126,6 @@ function where(error: ErrorObject, names: ReadonlySet<string>): string {
   return `/${path}`.length > PATH_LENGTH ? `/${path.slice(0, PATH_LENGTH - 4)}...` : `/${path}`;
 }
 
-/** Every property name a schema declares, in `properties` or `required`, at any depth. */
 function declaredNames(schema: unknown, names = new Set<string>()): Set<string> {
   if (Array.isArray(schema)) {
     for (const item of schema) declaredNames(item, names);

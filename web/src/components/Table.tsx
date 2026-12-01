@@ -1,11 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 
-/**
- * A table that scrolls sideways when it is too wide. It sits inside a card, so it has no surface of its own. The
- * last row has no rule under it, and below a 380 px page the cells take 8 px of side padding (12 at the ends) so
- * nothing clips.
- */
 export function Table({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
@@ -22,7 +17,6 @@ export function Table({ children, className }: { children: ReactNode; className?
   );
 }
 
-/** A column heading. `right` right-aligns it over a column of figures. */
 export function Th({ children, right = false }: { children: ReactNode; right?: boolean }) {
   return (
     <th
@@ -37,7 +31,6 @@ export function Th({ children, right = false }: { children: ReactNode; right?: b
   );
 }
 
-/** A cell, 40 px tall. `right` right-aligns it; `mono` sets it in the figures face. */
 export function Td({
   children,
   right = false,
@@ -63,7 +56,6 @@ export function Td({
   );
 }
 
-/** What stands in for a table with nothing in it. */
 export function EmptyRow({ children }: { children: ReactNode }) {
   return <p className="m-0 px-4 py-4 text-ink-muted">{children}</p>;
 }

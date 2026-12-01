@@ -12,7 +12,6 @@ import { callerOf } from "../../plugins/app-tokens/index.js";
 import { fail } from "../../plugins/errors.js";
 import { QueueClosedError, QueueFullError, type Queue } from "../queue/index.js";
 
-/** What the job routes take from the app. */
 export interface JobsOptions {
   queue: Queue;
 }
@@ -28,12 +27,6 @@ const getSchema = {
 };
 const deleteSchema = { params: jobParamsSchema, response: { 200: jobViewSchema, 404: errorBodySchema } };
 
-/**
- * The apps' routes, behind their tokens (the app-tokens plugin): put a job in
- * the queue, read it (long-polled with `?wait=N`, N up to 25), and cancel it.
- * An app sees only its own jobs; another app's is a 404. No route declares a
- * schema for the 401 the token guard answers before the route runs.
- */
 export const jobRoutes: FastifyPluginAsyncZod<JobsOptions> = async (app, { queue }) => {
   app.post("/v1/jobs", { schema: postSchema }, async (request, reply) => {
     try {
@@ -59,7 +52,6 @@ export const jobRoutes: FastifyPluginAsyncZod<JobsOptions> = async (app, { queue
     const caller = callerOf(request);
     let view: JobView | undefined;
     if (wait && wait > 0) {
-      // A caller that hangs up ends its wait.
       const hungUp = new AbortController();
       const onClose = () => hungUp.abort();
       request.raw.once("close", onClose);

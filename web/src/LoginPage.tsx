@@ -8,14 +8,6 @@ import { loginMessage, sessionReasonMessage, wardSignInMessage } from "./message
 const INPUT =
   "min-h-11 rounded-control border border-line-control bg-surface px-3 text-body font-normal text-ink aria-invalid:border-danger max-[560px]:text-heading";
 
-/**
- * The login page: username, password and "Sign in", and "Sign in with Ward"
- * under them when the server has Ward. No sign-up link: the owner's account
- * comes from the seed (`npm run seed`), and anyone else through Ward once
- * the owner grants them Wicket there. A Ward round trip that failed comes
- * back as `?ward_error=`, which the hooks turn into the message under the
- * Ward button.
- */
 export function LoginPage() {
   const session = useSession();
   const { login, pending, error } = useLogin();
@@ -45,7 +37,6 @@ export function LoginPage() {
     }
     void login(name, password).then((signedIn) => {
       if (signedIn) {
-        // A Ward failure the page was showing is moot now.
         ward.reset();
         return;
       }

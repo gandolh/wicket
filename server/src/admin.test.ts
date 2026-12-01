@@ -31,7 +31,6 @@ beforeEach(async () => {
   const stub = stubRunner();
   calls = stub.calls;
   clock = Date.UTC(2026, 10, 4, 12);
-  // The accounts on a database the test holds, passed in, so it can seed a user.
   accountsDb = openDatabase(":memory:");
   accounts = openAccounts(accountsDb);
   app = await buildApp(
@@ -211,7 +210,6 @@ describe("sign-in", () => {
       payload: { username: "someone" },
     });
     expect(rename.statusCode).toBe(404);
-    // Signed out, the guard refuses it before the router can say it doesn't exist.
     const payload = { username: "x", password: PASSWORD };
     expect((await app.inject({ method: "POST", url: "/wicket-api/auth/register", payload })).statusCode).toBe(401);
     expect(

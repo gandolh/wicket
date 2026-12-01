@@ -5,21 +5,6 @@ import { LoginPage } from "./LoginPage";
 import { navigate, usePage } from "./route";
 import { GATE, GATE_CARD } from "./gate";
 
-/**
- * The session gate around the page. The vendored hooks hold the session
- * (`useSession`: one shared state, asked of `GET /wicket-api/auth/session`):
- *
- * - loading: a quiet "Loading…";
- * - signed out: the address becomes `/wicket/login` and the login page
- *   shows, with the reason when a session just ended;
- * - signed in: the queue, or the account page. On `/login` (just signed in,
- *   or a bookmark) it goes on to the queue;
- * - the session question failing (the server is down): a line saying so, and
- *   Try again.
- *
- * Any API call answered 401 asks about the session again (`auth.ts`), so a
- * session that ends while the page is open lands on the login page too.
- */
 export function AuthGate({ children }: { children: ReactNode }) {
   const session = useSession();
   switch (session.status) {
@@ -61,6 +46,5 @@ function SignedIn({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (atLogin) navigate("queue", { replace: true });
   }, [atLogin]);
-  // Nothing for the instant `/login` is replaced, so the queue never mounts on it.
   return atLogin ? null : children;
 }

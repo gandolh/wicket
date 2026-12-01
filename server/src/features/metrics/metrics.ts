@@ -1,20 +1,6 @@
 import type { QueueSnapshot } from "../queue/index.js";
 import type { JobRecord } from "../records/index.js";
 
-/**
- * Prometheus text for the box's Grafana, written by hand: a handful of
- * series doesn't need a client library. Counters run from the server's start,
- * as Prometheus expects; the records table keeps the history.
- *
- * - `wicket_queue_waiting`, `wicket_queue_running`: the queue now.
- * - `wicket_jobs_total{app,outcome}`: finished jobs.
- * - `wicket_job_wait_seconds`, `wicket_job_run_seconds` (`_sum`, `_count`):
- *   average waits and runs over any range. A job cancelled before it ran
- *   counts in the waits only.
- *
- * Labels hold app names and outcomes, never text from a call.
- */
-
 interface Totals {
   sum: number;
   count: number;
@@ -35,7 +21,6 @@ export class Metrics {
   private readonly waits: Totals = { sum: 0, count: 0 };
   private readonly runs: Totals = { sum: 0, count: 0 };
 
-  /** Count one finished job. */
   observe(record: JobRecord): void {
     const key = `${record.app}\u0000${record.outcome}`;
     const entry = this.jobs.get(key) ?? { app: record.app, outcome: record.outcome, count: 0 };
@@ -45,7 +30,6 @@ export class Metrics {
     if (record.runMs !== null) add(this.runs, record.runMs / 1000);
   }
 
-  /** The exposition text, with the queue as it is now. */
   render(queue: QueueSnapshot): string {
     const lines: string[] = [
       "# HELP wicket_queue_waiting Jobs waiting in the queue.",

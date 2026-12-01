@@ -59,9 +59,7 @@ export type JobResult = z.infer<typeof resultSchema>;
 export const jobViewSchema = z.object({
   id: z.string(),
   ticket: z.number().int().positive(),
-  /** The running ticket, or the last that ran when idle; 0 before the first. */
   nowServing: z.number().int().nonnegative(),
-  /** The place in the waiting line, 1 runs next; 0 once running or finished. */
   position: z.number().int().nonnegative(),
   status: jobStatusSchema,
   result: resultSchema.optional(),
@@ -102,17 +100,10 @@ export type ErrorBody = { code: ErrorCode; message: string };
 export const healthResponseSchema = z.object({ ok: z.literal(true) });
 export type HealthResponse = z.infer<typeof healthResponseSchema>;
 
-/*
- * The admin routes, for the queue page. A signed-in session only, never an
- * app token. Times are epoch milliseconds; `serverTime` lets the page tick an
- * elapsed time without trusting the browser's clock.
- */
-
 export const runningJobSchema = z.object({
   id: z.string(),
   app: z.string(),
   ticket: z.number().int().positive(),
-  /** Null for the instant before the runner names the model it asks. */
   model: z.string().nullable(),
   startedAt: z.number(),
 });

@@ -1,10 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 
-/**
- * A raised card with a head band: the title on the left, an action (a button, a period switch) on the right, and
- * an optional note under or beside them. The card's body is whatever follows.
- */
 export function Card({
   titleId,
   title,

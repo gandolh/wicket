@@ -1,11 +1,8 @@
 import { useSyncExternalStore } from "react";
 
-/** The theme the user picked. `system` follows the operating system, live. */
 export type Theme = "light" | "dark" | "system";
 
-/** The app's own key: one localStorage serves every app on the domain, so the name carries the app's. */
 const KEY = "wicket.theme";
-/** The bare key older builds used, read once to carry the choice over and never written. */
 const LEGACY_THEME_KEY = "theme";
 
 function isTheme(value: unknown): value is Theme {
@@ -33,12 +30,10 @@ function saved(): Theme {
 let current: Theme = typeof window === "undefined" ? "light" : saved();
 const listeners = new Set<() => void>();
 
-/** The theme in force. */
 export function getTheme(): Theme {
   return current;
 }
 
-/** Applies a theme to <html>, keeps it on this device, and tells every subscriber. */
 export function setTheme(theme: Theme): void {
   current = theme;
   document.documentElement.dataset.theme = theme;
@@ -57,7 +52,6 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-/** The theme the user picked, re-rendering when it changes. */
 export function useTheme(): Theme {
   return useSyncExternalStore(subscribe, getTheme, () => "light");
 }

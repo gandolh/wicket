@@ -4,7 +4,6 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { ConfirmDialog } from "./ConfirmDialog";
 
-/** A promise the test settles by hand, to hold the dialog's action in flight. */
 function hold() {
   let release = () => {};
   const promise = new Promise<void>((resolve) => {

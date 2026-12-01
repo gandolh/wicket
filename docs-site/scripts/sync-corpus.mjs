@@ -1,37 +1,5 @@
-// Render the repo's two hand-written source trees into the Docusaurus docs tree.
-// Both stay the single source of truth; this script only renders them and never
-// writes back.
-//
-//   corpus/wiki/*.md, corpus/log.md ─►  docs-site/docs/wiki/<slug>.md
-//   docs/*.md (not README.md)       ─►  docs-site/docs/guides/<name>.md
-//   docs/images/*.{svg,webp,...}    ─►  docs-site/docs/guides/images/<name>
-//
-// Corpus pages are discovered, not listed: every *.md under corpus/wiki/, plus
-// log.md at the corpus root, minus the DENY set. A list would drift silently.
-// docs/README.md is the folder's index for GitHub readers; the site has its
-// own landing and sidebar, so it is not rendered.
-//
-// Frontmatter is rewritten to Docusaurus's keys: the first `# H1` becomes the
-// title (and is stripped), `summary:` becomes the description, and a note says
-// where the page came from.
-//
-// Links are resolved against the SOURCE file's directory, as GitHub resolves
-// them, then re-expressed from the page's OUTPUT position:
-//   - a link to another rendered page becomes a relative file link to its
-//     output, which Docusaurus resolves under any baseUrl and checks at build;
-//   - an image under docs/images/ points at its copy beside the guides;
-//   - a link to anything else in the repo (source code, a brief, a todo) becomes
-//     a GitHub link when DOCS_REPO_URL names the repository, and plain text
-//     otherwise. The repo never writes its own address down: it would name an
-//     account, and the corpus names no usernames.
-//
-// The generated files carry a "do not edit" note and are gitignored. Run with
-// `npm run sync-corpus` (also before `start` and `docs`).
-
 const GITHUB_REPO = (process.env.DOCS_REPO_URL ?? '').replace(/\/+$/, '')
 const BRANCH = 'main'
-// Corpus pages deliberately NOT published, by slug. A new page is published by
-// default; keeping one back is a decision someone wrote down here.
 const DENY = new Set([])
 
 import { readFile, writeFile, mkdir, rm, readdir, stat, copyFile } from 'node:fs/promises'
@@ -43,7 +11,6 @@ const here = dirname(fileURLToPath(import.meta.url))
 const siteDir = resolve(here, '..')
 const outRoot = resolve(siteDir, 'docs')
 
-/** The nearest ancestor of the site that holds a corpus/, with no hard-coded depth. */
 function findRepoRoot(from) {
   for (let dir = from; ; dir = dirname(dir)) {
     if (existsSync(resolve(dir, 'corpus'))) return dir
@@ -53,7 +20,6 @@ function findRepoRoot(from) {
 
 const repoRoot = findRepoRoot(siteDir)
 
-/** Corpus pages to render, as repo-relative sources and docs-relative outputs. */
 async function discoverCorpus() {
   const corpus = resolve(repoRoot, 'corpus')
   const pages = []
@@ -63,7 +29,6 @@ async function discoverCorpus() {
     for (const f of files) pages.push({ slug: basename(f, '.md'), src: `corpus/wiki/${f}` })
   }
   for (const root of ['status.md', 'log.md']) {
-    // This corpus keeps status in wiki/, so it already has a `status` slug.
     const slug = basename(root, '.md')
     if (existsSync(resolve(corpus, root)) && !pages.some((p) => p.slug === slug)) {
       pages.push({ slug, src: `corpus/${root}` })
@@ -74,7 +39,6 @@ async function discoverCorpus() {
     .map(({ slug, src }) => ({ kind: 'wiki', src, out: `wiki/${slug}.md` }))
 }
 
-/** The guides: docs/*.md, one level, without the folder's README. */
 async function discoverGuides() {
   const dir = resolve(repoRoot, 'docs')
   if (!existsSync(dir)) return []
@@ -84,7 +48,6 @@ async function discoverGuides() {
     .map((f) => ({ kind: 'guides', src: `docs/${f}`, out: `guides/${f}` }))
 }
 
-/** Copy the pictures in docs/images/ (not its notes or scripts) beside the rendered guides. */
 async function copyImages() {
   const dir = resolve(repoRoot, 'docs/images')
   if (!existsSync(dir)) return 0
@@ -99,7 +62,6 @@ async function copyImages() {
   return n
 }
 
-/** Split leading `--- ... ---` frontmatter from a markdown body. */
 function splitFrontmatter(raw) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(raw)
   if (!m) return { fm: {}, body: raw }
@@ -111,7 +73,6 @@ function splitFrontmatter(raw) {
   return { fm, body: raw.slice(m[0].length) }
 }
 
-/** Pull the first `# H1` as the title, and strip it from the body. */
 function extractTitle(body, fallback) {
   const m = /^#\s+(.+?)\s*$/m.exec(body)
   if (m && body.slice(0, m.index).trim() === '') {
@@ -120,12 +81,7 @@ function extractTitle(body, fallback) {
   return { title: fallback, body }
 }
 
-/**
- * Rewrite the relative links in one page. Fenced code blocks are left alone:
- * a `[x](y)` in an example is not a link.
- */
 async function rewriteLinks(body, page, known, warnings) {
-  // Prose is matched as a whole, not line by line, because link text wraps.
   const blocks = []
   let fence = null
   for (const line of body.split('\n')) {
@@ -153,7 +109,6 @@ async function rewriteLinks(body, page, known, warnings) {
   return out.join('\n')
 }
 
-/** A link from one output page to another, as a relative file link. */
 function fileLink(fromOut, toOut, hash) {
   let rel = posix.relative(posix.dirname(fromOut), toOut)
   if (!rel.startsWith('.')) rel = `./${rel}`
@@ -184,7 +139,6 @@ async function rewriteTarget(target, page, known, isImage, warnings) {
     warnings.push(`${page.src}: link target does not exist: ${target}`)
   }
   if (!GITHUB_REPO) return null
-  // An image needs the raw bytes, not GitHub's page for the file.
   if (isImage) return `${GITHUB_REPO}/raw/${BRANCH}/${repoRel}`
   return `${GITHUB_REPO}/${kind}/${BRANCH}/${repoRel}${hash}`
 }
@@ -232,11 +186,8 @@ async function main() {
   }
   const wiki = await discoverCorpus()
   const guides = await discoverGuides()
-  // Repo-relative source → docs-relative output, so a guide can link into the
-  // wiki and the wiki into a guide.
   const known = new Map([...wiki, ...guides].map((p) => [p.src, p.out]))
 
-  // Fresh output each run, so a deleted source page doesn't linger.
   for (const dir of ['wiki', 'guides']) {
     const abs = resolve(outRoot, dir)
     if (existsSync(abs)) await rm(abs, { recursive: true, force: true })

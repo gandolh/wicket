@@ -2,15 +2,8 @@ import type { Message } from "@wicket/shared";
 import { describe, expect, it } from "vitest";
 import { answerInFormat, FormatFailure, isChecked, type Ask, type CheckedFormat } from "./format.js";
 
-/**
- * The format check on its own: a fake `ask` answers from a list and keeps
- * what it was sent. The runner's tests drive the same path against a stub
- * Ollama server.
- */
-
 const ASKED: Message[] = [{ role: "user", content: "the listing" }];
 
-/** An ask that answers in turn from `answers`, keeping each conversation it was sent. */
 function asker(...answers: string[]): Ask & { sent: Message[][] } {
   const sent: Message[][] = [];
   const ask = (messages: Message[]): Promise<string> => {
@@ -22,7 +15,6 @@ function asker(...answers: string[]): Ask & { sent: Message[][] } {
   return Object.assign(ask, { sent });
 }
 
-/** The last message of the `n`th conversation an ask was sent. */
 function last(ask: { sent: Message[][] }, n: number): Message {
   const message = ask.sent[n]?.at(-1);
   if (!message) throw new Error(`the ask was not sent conversation ${n}`);
@@ -35,7 +27,6 @@ async function failure(format: CheckedFormat, ask: Ask): Promise<FormatFailure> 
   return error as FormatFailure;
 }
 
-/** ro-housing's Fill the gaps sends a schema of this shape. */
 const FILL_SCHEMA = {
   type: "object",
   properties: {

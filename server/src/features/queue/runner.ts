@@ -3,52 +3,17 @@ import type { CloudSettings } from "../../config.js";
 import { answerInFormat, FormatFailure, isChecked, type CheckedFormat } from "./format.js";
 import type { Runner } from "./queue.js";
 
-/**
- * The provider: Ollama Cloud, over Ollama's `POST /api/chat` with
- * `stream: false`. Callers never choose a model; these settings do. There is
- * no second model to fall back to: when the cloud fails, the job fails with
- * the reason and the queue moves on to the next ticket.
- *
- * What counts as a failure: no key is set, the cloud can't be reached, it
- * takes longer than its timeout, it answers anything but 2xx (a bad key is a
- * 401, a spent quota a 429), or its body isn't an answer.
- *
- * A cancel is not a failure. The job's signal and the timeout are separate:
- * when the job's signal fired, the call was cancelled (the caller's DELETE, a
- * force close, a clear, shutdown) and the abort is rethrown for the queue;
- * when only the timeout fired, the job failed. The timeout is the job's, not
- * the call's: a format retry shares it with the first call.
- *
- * A `"plain"` job (or one with no `format`) is one call, with no `format` in
- * the body. A `"json"` or schema job goes through `format.ts`: an instruction,
- * the check, and at most one more call; `format` is passed on to the cloud
- * as it is. Each call is reported through `attempt`, so the record counts it.
- *
- * `think` (`WICKET_CLOUD_THINK`) goes in the body only when set. The answer is
- * `message.content` alone. The reasoning Ollama returns in `message.thinking`
- * is only checked for being blank, to tell a reply that only reasoned
- * (`thinking-only`) from a blank one (`empty`); its text is never kept,
- * logged or returned, and never stands in for the answer.
- *
- * Text stays out of the logs: a failure is logged with the cloud's status or
- * the kind of failure, never a message or Ollama's error text.
- */
-
 interface ProviderLog {
   error(message: string): void;
 }
 
 export interface ProviderOptions {
-  /** Undefined when there is no key: every job fails at once, saying so. */
   cloud: CloudSettings | undefined;
   log?: ProviderLog;
-  /** For tests. */
   fetch?: typeof fetch;
 }
 
-/** Why one Ollama call failed. `detail` is for the caller only, never the log. */
 class ProviderFailure extends Error {
-  /** For the log: a status code or a kind of failure, never text from the call. */
   readonly kind: string;
 
   constructor(kind: string, message: string) {
@@ -58,7 +23,6 @@ class ProviderFailure extends Error {
   }
 }
 
-/** How much of Ollama's own error text a caller sees. */
 const DETAIL_LENGTH = 120;
 
 function cut(text: string, length: number): string {
@@ -66,11 +30,6 @@ function cut(text: string, length: number): string {
   return flat.length > length ? `${flat.slice(0, length - 3)}...` : flat;
 }
 
-/**
- * One chat call. Resolves with the answer's text, throws `ProviderFailure`,
- * or rethrows the abort when `signal` (the job's) fired. `deadline` is the
- * job's timeout, shared by every call the job makes.
- */
 async function chat(
   endpoint: CloudSettings,
   messages: Message[],
@@ -147,14 +106,8 @@ function reasonOf(error: unknown): { kind: string; message: string } {
   return { kind: "unexpected", message: "failed unexpectedly" };
 }
 
-/** What a job without a key fails with. */
 export const NO_KEY_ERROR = "the cloud model can't be asked: OLLAMA_API_KEY is not set";
 
-/**
- * The queue's runner: one call to the cloud (two when a JSON answer was wrong
- * the first time), and the job fails if the cloud does or the answer's format
- * is still wrong.
- */
 export function createRunner(options: ProviderOptions): Runner {
   const doFetch = options.fetch ?? fetch;
   const log = options.log ?? { error: () => undefined };

@@ -1,11 +1,6 @@
 import type { JobRequest, JobResult } from "@wicket/shared";
 import type { Runner } from "../features/queue/index.js";
 
-/**
- * Test helpers: a runner the test drives by hand. Each call waits until the
- * test answers or fails it, and keeps the signal it was given, so a test can
- * see that a cancel aborted the request. Not imported by the server.
- */
 export interface StubCall {
   request: JobRequest;
   signal: AbortSignal;
@@ -28,7 +23,6 @@ export function stubRunner(): { run: Runner; calls: StubCall[] } {
   return { run, calls };
 }
 
-/** Let pending promise callbacks run. */
 export function settle(): Promise<void> {
   return new Promise((resolve) => setImmediate(resolve));
 }
