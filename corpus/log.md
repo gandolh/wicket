@@ -377,3 +377,7 @@ The owner asked for the look as well as the words. The brief now also runs impec
 ## [2026-12-01] done | Task 23: Find the AI tells in Wicket's UI text and look
 
 Research only. The words are nearly clean (19 findings: 1 Change, 3 Owner, 15 Keep) and the look is clean (detector 0 hits on 34 files; 13 findings: 0 Change, 1 Owner, 12 Keep). The page is [wiki/ai-tells.md](wiki/ai-tells.md); the Change row waits in [todos/unslop-the-ui.md](todos/unslop-the-ui.md) for the owner's go. See [briefs/done/23-find-the-ai-tells-in-the-ui-text.md](briefs/done/23-find-the-ai-tells-in-the-ui-text.md).
+
+## [2026-12-02] todo | Task 24: Wicket's docs name just-a-bot as its only caller
+
+Filed from ro-housing's rethink of 2026-12-02: the owner dropped ro-housing's Saved tab, and with it Fill the gaps, its one call to Wicket. No code names a caller; the owner-setup guide's token examples and steps 9 and 10, the overview, the glossary, api.md's summary and corpus/CLAUDE.md do. Runs once ro-housing's removal is deployed and vps-deploy has trimmed the token pair. See [briefs/todo/24-ro-housing-is-no-longer-a-caller.md](briefs/todo/24-ro-housing-is-no-longer-a-caller.md).
