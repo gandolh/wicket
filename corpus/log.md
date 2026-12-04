@@ -381,3 +381,7 @@ Research only. The words are nearly clean (19 findings: 1 Change, 3 Owner, 15 Ke
 ## [2026-12-02] todo | Task 24: Wicket's docs name just-a-bot as its only caller
 
 Filed from ro-housing's rethink of 2026-12-02: the owner dropped ro-housing's Saved tab, and with it Fill the gaps, its one call to Wicket. No code names a caller; the owner-setup guide's token examples and steps 9 and 10, the overview, the glossary, api.md's summary and corpus/CLAUDE.md do. Runs once ro-housing's removal is deployed and vps-deploy has trimmed the token pair. See [briefs/todo/24-ro-housing-is-no-longer-a-caller.md](briefs/todo/24-ro-housing-is-no-longer-a-caller.md).
+
+## [2026-12-04] maintenance | The theme store comes from the vendored theme library
+
+The libraries repository's `theme` 1.0.0 is vendored into `web/vendor/theme/` (my-personal-skills task 59): `web/src/lib/theme.ts` now creates its store with `{ app: "wicket", carryOverBareKey: true }`, and the boot script comes from the `themeBoot` plugin in `web/vite.config.ts` instead of an inline script in `web/index.html`. Same key, same behaviour; the unit test and the theme e2e spec pass unchanged.
