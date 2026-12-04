@@ -1,6 +1,6 @@
 ---
 summary: Why Wicket's page is styled with Tailwind 4 in the small tools' shared token names (page, surface, ink, line, accent, danger and the rest, shared with the-board and lantern), and why its theme is a Light / Dark / System choice on the account page, light on a first visit, kept on the device and set before first paint (brief 12, 2026-11-11). and the redesign "Live beside the log" (brief 14, 2026-11-13): plum accent, Reddit Sans and Mono, two columns at 1280. Read before changing the tokens, the theme, the layout or how the page is styled.
-updated: 2026-11-13
+updated: 2026-12-04
 ---
 
 # Decisions: the page's styling
@@ -21,7 +21,7 @@ beside the Base UI wrappers; CSS modules; and `bg-bg` and `text-text` as names, 
 
 ## The theme is Light, Dark or System, light on a first visit
 _2026-11-10_, the owner. A first visit shows the light theme, even on a dark system; the choice is kept on the device in
-`localStorage` under `wicket.theme` (brief 22, 2026-11-26: the bare `theme` key was shared with every app on the domain; it is read once as `LEGACY_THEME_KEY` to carry an old choice over, and never written) and set on `<html data-theme>` by a small script in `web/index.html` before the first paint, so Dark
+`localStorage` under `wicket.theme` (brief 22, 2026-11-26: the bare `theme` key was shared with every app on the domain; it is read once as `LEGACY_THEME_KEY` to carry an old choice over, and never written) and set on `<html data-theme>` before the first paint by a small script that the vendored theme library's Vite plugin (`web/vendor/theme/`, since 2026-12-04) puts in the built page's head, so Dark
 never flashes light. The colour tokens are `light-dark()` pairs and `color-scheme` follows the attribute, so System
 tracks the operating system live and no component writes a `dark:` class. The switch is a `RadioGroup` on the account
 page ([ThemeSwitch.tsx](../../web/src/components/ThemeSwitch.tsx), store in
