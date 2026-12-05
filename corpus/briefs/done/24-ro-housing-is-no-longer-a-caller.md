@@ -67,3 +67,27 @@ All settled. None of them is open.
 
 - Answered 2026-12-02 (owner, in ro-housing's rethink): "Star instead (Recommended)", which drops Fill the gaps. The
   wording here is the controller's call.
+
+## Outcome (2026-12-05)
+
+Built as briefed. `docs/owner-setup.md`: the `WICKET_APP_TOKENS` example and its `printf` make one pair,
+`just-a-bot=<token>`, and a line says a new caller adds `,<app>=<token>` and restarts `wicket-api`; step 9 times about
+ten `/ask` questions; step 10 keeps the deploy note and checks with one `/ask`, and the paragraph on ro-housing's
+dropped fields is gone. The overview's "Who calls it" lists just-a-bot with the dated ro-housing line; the glossary's
+**App**, api.md's summary and corpus/CLAUDE.md name just-a-bot alone; `index.md` regenerated. Beyond the list:
+`docs/images/architecture.svg` had a ro-housing caller line, now gone, and status.md's owner steps 5 and 12 name
+just-a-bot. Left as written: the README's hero `alt` text and `docs/images/shots.md`'s hero recipe, which describe the
+kept picture with its two ro-housing tickets.
+
+The owner's go of 2026-12-05 replaced the dependency gate: ro-housing brief 45 is built and pushed but not deployed,
+and vps-deploy brief 54 was simulated, not run. On a Docker copy of the box (Caddy on one port, the `wicket-api`
+image beside a stand-in cloud, ro-housing's image without its Wicket settings), `WICKET_APP_TOKENS` held only
+just-a-bot's pair: ro-housing's old token got 401 on `POST /v1/jobs`, and just-a-bot's was queued and answered.
+
+**Ticket:** none moved; the board was not reachable from this session.
+**Commits:** this commit.
+**Checks run:** the acceptance grep: the dated line in overview.md, and the two lines of `docs/images/shots.md`'s
+hero recipe, kept because they say how the kept picture was made; `bash corpus/lint.sh --index` and
+`bash corpus/lint.sh`; `npm run docs`.
+**Checks skipped:** none.
+**Owner steps:** `node cli.ts wicket-docs deploy` from vps-deploy, after vps-deploy brief 54 trims the pair on the box.

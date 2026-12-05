@@ -1,6 +1,6 @@
 ---
-summary: Snapshot as of 2026-11-04, per area. Designed in a grill with the owner and built the same day, briefs 01-08 (queue and jobs API, the cloud call, sign-in with admin routes and /metrics, the queue page, the container and owner setup, the image smoke-tested locally, README and docs with a Docusaurus docs site, and Ollama Cloud only with the backup dropped); 86 tests; not deployed. The owner's steps in order (Ward registration, secrets, push and deploy with vps-deploy's wicket stack, the account, pointing just-a-bot and ro-housing at it, the docs stack, running Ward's local seed); one open question (the docs site as a separate package); brief 10 built 2026-11-11 (the house-style harness: vendored house-style configs, Prettier at 120, typed ESLint, npm run check and check:fast; ready for deploy); brief 11 built 2026-11-11 (Base UI by the conventions: ConfirmDialog and RadioGroup under components/ui, jsdom test; ready for deploy); brief 13 built 2026-11-11 (the server in the code structure: server.ts, config.ts, plugins, features, zod route schemas, check-structure strict; ready for deploy); brief 12 built 2026-11-11 (the web app to Tailwind, the Light / Dark / System switch, the shared token names; ready for deploy); brief 14 built 2026-11-13 (the redesign "Live beside the log": plum accent, Reddit Sans and Mono, two columns at 1280, every screen restyled; ready for deploy, `docs/images/` not retaken); brief 15 built 2026-11-19 (ward-auth 1.1.0 vendored; Link Ward asks for the current password; ready for deploy); brief 16 built 2026-11-24 (WICKET_CLOUD_THINK, the reasoning level, unset sends today's body; ready for deploy, the owner picks the level after a before-and-after).; brief 17 built 2026-11-24 (npm run check green again: design/** ignored by knip, six unused exports unexported; no deploy).; brief 19 built 2026-11-24 (a reply that only reasoned fails as thinking-only, not empty; ready for deploy).; brief 21 built 2026-11-24 (Wicket enforces the answer's format: plain, json or a JSON schema, one retry, then format_mismatch; records count calls, database schema 3; ready for deploy).; brief 20 built 2026-11-24 (an opt-in live check of format against Ollama Cloud; ready for test, the owner runs it once and pastes the output).; brief 22 built 2026-11-26 (the colour mode is kept under `wicket.theme`, the bare `theme` read once to carry an old choice over; ready for deploy, web build only).
-updated: 2026-11-26
+summary: Snapshot as of 2026-11-04, per area. Designed in a grill with the owner and built the same day, briefs 01-08 (queue and jobs API, the cloud call, sign-in with admin routes and /metrics, the queue page, the container and owner setup, the image smoke-tested locally, README and docs with a Docusaurus docs site, and Ollama Cloud only with the backup dropped); 86 tests; not deployed. The owner's steps in order (Ward registration, secrets, push and deploy with vps-deploy's wicket stack, the account, pointing just-a-bot at it, the docs stack, running Ward's local seed); one open question (the docs site as a separate package); brief 10 built 2026-11-11 (the house-style harness: vendored house-style configs, Prettier at 120, typed ESLint, npm run check and check:fast; ready for deploy); brief 11 built 2026-11-11 (Base UI by the conventions: ConfirmDialog and RadioGroup under components/ui, jsdom test; ready for deploy); brief 13 built 2026-11-11 (the server in the code structure: server.ts, config.ts, plugins, features, zod route schemas, check-structure strict; ready for deploy); brief 12 built 2026-11-11 (the web app to Tailwind, the Light / Dark / System switch, the shared token names; ready for deploy); brief 14 built 2026-11-13 (the redesign "Live beside the log": plum accent, Reddit Sans and Mono, two columns at 1280, every screen restyled; ready for deploy, `docs/images/` not retaken); brief 15 built 2026-11-19 (ward-auth 1.1.0 vendored; Link Ward asks for the current password; ready for deploy); brief 16 built 2026-11-24 (WICKET_CLOUD_THINK, the reasoning level, unset sends today's body; ready for deploy, the owner picks the level after a before-and-after).; brief 17 built 2026-11-24 (npm run check green again: design/** ignored by knip, six unused exports unexported; no deploy).; brief 19 built 2026-11-24 (a reply that only reasoned fails as thinking-only, not empty; ready for deploy).; brief 21 built 2026-11-24 (Wicket enforces the answer's format: plain, json or a JSON schema, one retry, then format_mismatch; records count calls, database schema 3; ready for deploy).; brief 20 built 2026-11-24 (an opt-in live check of format against Ollama Cloud; ready for test, the owner runs it once and pastes the output).; brief 22 built 2026-11-26 (the colour mode is kept under `wicket.theme`, the bare `theme` read once to carry an old choice over; ready for deploy, web build only).; brief 24 built 2026-12-05 (the docs name just-a-bot as the only caller, ro-housing having dropped Fill the gaps; docs site only).
+updated: 2026-12-05
 ---
 
 # Status
@@ -98,7 +98,8 @@ In this order; the details are in `docs/owner-setup.md`.
 3. Push this repo and deploy with vps-deploy's `wicket` stack, once that
    stack drops the backup container it was written with.
 4. Seed your account in the container, then link Ward.
-5. Give just-a-bot and ro-housing `WICKET_URL` and their own `WICKET_TOKEN`.
+5. Give just-a-bot `WICKET_URL` and its own `WICKET_TOKEN`. ro-housing no
+   longer calls Wicket: its rethink of 2026-12-02 dropped Fill the gaps.
 6. The docs: add a `DocsStack` for `wicket` in vps-deploy's `app.ts`
    (`docs-site/dist`, `generator: "docusaurus"`), run `npm ci --prefix
    docs-site && npm run docs` here, and `node cli.ts wicket-docs deploy`
@@ -120,7 +121,7 @@ In this order; the details are in `docs/owner-setup.md`.
 11. For brief 19 (2026-11-24): `node cli.ts wicket server`. A reply that
     only reasoned now fails as `thinking-only` instead of `empty`.
 12. For brief 21 (2026-11-24): `node cli.ts wicket server`, check that
-    `wicket-api` turns healthy, then one Fill the gaps in ro-housing
+    `wicket-api` turns healthy, then one `/ask` in just-a-bot
     (`docs/owner-setup.md` section 10). The database moves to schema 3.
 13. For brief 20 (2026-11-24), after that deploy: run the live check of
     `format` once and paste its output on the ticket
@@ -128,6 +129,8 @@ In this order; the details are in `docs/owner-setup.md`.
 14. For brief 22 (2026-11-26): `node cli.ts wicket deploy` (the web build only,
     no server restart). On the first load after it, Wicket takes the mode last
     picked in any app, once; from then on it keeps its own.
+15. For brief 24 (2026-12-05): `node cli.ts wicket-docs deploy` (the docs site
+    only). The guide's examples and steps 9 and 10 name just-a-bot alone.
 
 The six calls the first build made on its own were all kept by the owner on
 2026-11-04. One call waits in [open-questions.md](open-questions.md): the

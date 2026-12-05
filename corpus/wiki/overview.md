@@ -17,10 +17,10 @@ time. It joins the estate's other gates: Ward (sign-in) and Postern (webmail).
 ## Who calls it
 
 - **just-a-bot**, the Discord bot, for `/ask`.
-- **ro-housing**, the house-hunting app, for its "fill the gaps" job, which
-  reads one listing page per call.
 
-Each has its own app token. More apps get a token when they need one.
+ro-housing called it for "Fill the gaps" from 2026-11-05 until its rethink of 2026-12-02 dropped the feature.
+
+Each caller has its own app token. More apps get a token when they need one.
 
 ## What the owner sees
 

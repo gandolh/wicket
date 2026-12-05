@@ -47,15 +47,17 @@ Three secrets, all for `wicket-api`:
 | `OLLAMA_API_KEY` | the Ollama Cloud key | the same key just-a-bot holds today |
 | `WICKET_APP_TOKENS` | one bearer token per app | `openssl rand -hex 32`, once per app |
 
-`WICKET_APP_TOKENS` is one line of `app=token` pairs, comma-separated:
+`WICKET_APP_TOKENS` is one line of `app=token` pairs, comma-separated. Today
+just-a-bot is the only caller:
 
 ```
-WICKET_APP_TOKENS=just-a-bot=<token one>,ro-housing=<token two>
+WICKET_APP_TOKENS=just-a-bot=<token>
 ```
 
 The app names land in the records and on the page. Each app gets its own token
-as `WICKET_TOKEN` in its own deploy secrets, and never another app's. Adding
-an app later means a new pair on this line and a restart of `wicket-api`.
+as `WICKET_TOKEN` in its own deploy secrets, and never another app's. A new
+caller adds its own pair to this line (`,<app>=<token>`), then `wicket-api`
+restarts.
 
 With vps-deploy, these go in its secrets file for the stack
 (`secrets/wicket.env`, `chmod 600`). Once just-a-bot calls Wicket, its own
@@ -106,8 +108,7 @@ here goes through the compose network and the loopback port.
 
    ```
    umask 077
-   printf 'WICKET_APP_TOKENS=just-a-bot=%s,ro-housing=%s\n' \
-     "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > infrastructure/.env
+   printf 'WICKET_APP_TOKENS=just-a-bot=%s\n' "$(openssl rand -hex 32)" > infrastructure/.env
    ```
 
 2. Build and start:
@@ -126,7 +127,7 @@ here goes through the compose network and the loopback port.
    `npm run dev -w @wicket/web` (only the page; the root `npm run dev` would
    start a second API on 8808). Open <http://localhost:5179/wicket/> and sign
    in. Vite forwards `/wicket-api` to the container.
-5. Send a call with one of the tokens in `infrastructure/.env` and wait for
+5. Send a call with the token in `infrastructure/.env` and wait for
    it. With no key it ends `failed` with "the cloud model can't be asked:
    OLLAMA_API_KEY is not set", and the next call still runs:
 
@@ -252,12 +253,12 @@ links.
 Optional, after the deploy. Without `WICKET_CLOUD_THINK`, gpt-oss reasons at its default (`medium`), and with one
 call at a time every waiting caller waits for that. Live calls are yours.
 
-1. With the setting unset, run about five "Fill the gaps" in ro-housing and five `/ask` in Discord. Note each
-   run time from the queue page's Recent calls, and the time you finished.
+1. With the setting unset, run about ten `/ask` in Discord. Note each run time from the queue page's Recent calls,
+   and the time you finished.
 2. In the stack's plain env, set `WICKET_CLOUD_THINK=low` beside `WICKET_CLOUD_MODEL`, then
-   `node cli.ts wicket server` from the vps-deploy checkout. Run similar fills and questions, and note their
-   times, starting after the restart.
-3. Keep `low` if the fills still find the same fields, the answers read as well and the run times dropped.
+   `node cli.ts wicket server` from the vps-deploy checkout. Run similar questions, and note their times, starting
+   after the restart.
+3. Keep `low` if the answers read as well and the run times dropped.
    Otherwise try `medium`, or unset it and redeploy. If every job fails with an Ollama error about `think`,
    Ollama Cloud doesn't take the field for this model: unset it and note that in
    [providers.md](../corpus/wiki/providers.md).
@@ -272,11 +273,10 @@ Since 2026-11-24 Wicket checks a `"json"` or schema answer and asks the model on
 node cli.ts wicket server
 ```
 
-Check that the `wicket-api` container turns healthy (the image now carries ajv; it wasn't built locally). Then run
-one "Fill the gaps" in ro-housing. It should fill as before. One difference: where ro-housing used to drop a
-wrong-typed field quietly, Wicket now asks the model again, so a fill whose first answer was wrong runs about twice
-as long (two cloud calls in one slot), and a fill wrong twice fails with "the model's answer ... after one retry" as
-its reason.
+Check that the `wicket-api` container turns healthy (the image now carries ajv; it wasn't built locally). Then ask
+one `/ask` in Discord: it answers as before. A `"json"` or schema call whose first answer is wrong now runs about
+twice as long (two cloud calls in one slot), and one wrong twice fails with "the model's answer ... after one retry"
+as its reason.
 
 This deploy moves the database to schema 3 (a `calls` column on the records). An older image refuses to start on
 it ("the database is at schema 3, newer than this server knows"), so going back means restoring the database from

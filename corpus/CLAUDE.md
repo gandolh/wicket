@@ -71,7 +71,7 @@ updated: <YYYY-MM-DD>
    formally revisited. Changing a recorded decision needs an explicit revisit
    and a `log.md` entry.
 4. `wiki/api.md` is the contract other repos build against. Changing it means
-   telling the owner, because just-a-bot's and ro-housing's briefs quote it.
+   telling the owner, because just-a-bot's briefs quote it.
 
 ## Decisions and glossary
 

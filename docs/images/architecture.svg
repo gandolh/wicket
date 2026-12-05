@@ -13,8 +13,7 @@
     <rect x="30" y="60" width="250" height="150" rx="10" fill="#ffffff" stroke="#dfe1e6" stroke-width="2"/>
     <text x="50" y="96" font-size="22" font-weight="700" fill="#172b4d">Apps</text>
     <text x="50" y="131" font-size="20" fill="#172b4d">just-a-bot</text>
-    <text x="50" y="161" font-size="20" fill="#172b4d">ro-housing</text>
-    <text x="50" y="192" font-size="20" fill="#5e6c84">a token each</text>
+    <text x="50" y="161" font-size="20" fill="#5e6c84">a token each</text>
 
     <rect x="30" y="270" width="250" height="130" rx="10" fill="#ffffff" stroke="#dfe1e6" stroke-width="2"/>
     <text x="50" y="306" font-size="22" font-weight="700" fill="#172b4d">Queue page</text>

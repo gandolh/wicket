@@ -380,8 +380,12 @@ Research only. The words are nearly clean (19 findings: 1 Change, 3 Owner, 15 Ke
 
 ## [2026-12-02] todo | Task 24: Wicket's docs name just-a-bot as its only caller
 
-Filed from ro-housing's rethink of 2026-12-02: the owner dropped ro-housing's Saved tab, and with it Fill the gaps, its one call to Wicket. No code names a caller; the owner-setup guide's token examples and steps 9 and 10, the overview, the glossary, api.md's summary and corpus/CLAUDE.md do. Runs once ro-housing's removal is deployed and vps-deploy has trimmed the token pair. See [briefs/todo/24-ro-housing-is-no-longer-a-caller.md](briefs/todo/24-ro-housing-is-no-longer-a-caller.md).
+Filed from ro-housing's rethink of 2026-12-02: the owner dropped ro-housing's Saved tab, and with it Fill the gaps, its one call to Wicket. No code names a caller; the owner-setup guide's token examples and steps 9 and 10, the overview, the glossary, api.md's summary and corpus/CLAUDE.md do. Runs once ro-housing's removal is deployed and vps-deploy has trimmed the token pair. See [briefs/done/24-ro-housing-is-no-longer-a-caller.md](briefs/done/24-ro-housing-is-no-longer-a-caller.md).
 
 ## [2026-12-04] maintenance | The theme store comes from the vendored theme library
 
 The libraries repository's `theme` 1.0.0 is vendored into `web/vendor/theme/` (my-personal-skills task 59): `web/src/lib/theme.ts` now creates its store with `{ app: "wicket", carryOverBareKey: true }`, and the boot script comes from the `themeBoot` plugin in `web/vite.config.ts` instead of an inline script in `web/index.html`. Same key, same behaviour; the unit test and the theme e2e spec pass unchanged.
+
+## [2026-12-05] done | Task 24: Wicket's docs name just-a-bot as its only caller
+
+ro-housing's brief 45 dropped Fill the gaps, its one call to Wicket. The owner-setup guide's token examples now show one pair, `just-a-bot=<token>`, and say a new caller adds its own; step 9 times about ten `/ask` questions; step 10 checks with one `/ask`. The overview's "Who calls it", the glossary's **App**, api.md's summary and corpus/CLAUDE.md name just-a-bot alone, and the architecture picture lost its ro-housing line. The removal was tried on a Docker copy of the box: with ro-housing's pair gone from `WICKET_APP_TOKENS`, its old token gets 401 and just-a-bot's is answered through a stand-in cloud. See [briefs/done/24-ro-housing-is-no-longer-a-caller.md](briefs/done/24-ro-housing-is-no-longer-a-caller.md).

@@ -13,8 +13,7 @@ and what happened to it. Lives in memory only.
 _Avoid_: request (that is the HTTP request), task, prompt (that is the text)
 
 **App**:
-A caller of the API, known by the name its token carries (`just-a-bot`,
-`ro-housing`).
+A caller of the API, known by the name its token carries (`just-a-bot`).
 _Avoid_: client (that is Ward's word for a sign-in client), consumer, user
 
 **App token**:
