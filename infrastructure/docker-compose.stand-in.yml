@@ -1,0 +1,17 @@
+# For a local check only (docs/owner-setup.md section 4), never the box: a
+# stand-in for Ollama Cloud beside the API, so a call is answered with no key.
+# Its environment wins over .env, so a real OLLAMA_API_KEY there is not sent.
+services:
+  stand-in-cloud:
+    image: node:24.22.1-alpine
+    command: ["node", "/stand-in/stand-in-cloud.mjs"]
+    environment:
+      HOST: 0.0.0.0
+    volumes:
+      - ../docs/images/stand-in-cloud.mjs:/stand-in/stand-in-cloud.mjs:ro
+  wicket-api:
+    environment:
+      OLLAMA_API_KEY: stand-in
+      WICKET_CLOUD_URL: http://stand-in-cloud:11999
+    depends_on:
+      - stand-in-cloud

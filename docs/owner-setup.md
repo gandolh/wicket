@@ -138,8 +138,19 @@ here goes through the compose network and the loopback port.
    curl -s "http://127.0.0.1:8808/v1/jobs/<id>?wait=25" -H "Authorization: Bearer $TOKEN"
    ```
 
-   To see calls running and waiting on the page without a key, use the
-   stand-in cloud in [`docs/images/shots.md`](images/shots.md).
+   To see the call answered without spending a cloud call, start again with
+   the stand-in cloud,
+   [`infrastructure/docker-compose.stand-in.yml`](../infrastructure/docker-compose.stand-in.yml),
+   as a third file. It runs [`stand-in-cloud.mjs`](images/stand-in-cloud.mjs)
+   beside the API and points the API at it, over any key in `.env`. The same
+   call then ends `done` with "A stand-in answer."; a prompt with "slow" in
+   it takes 90 seconds, so you can watch calls wait on the page:
+
+   ```
+   $C down
+   C="$C -f infrastructure/docker-compose.stand-in.yml"
+   $C up -d
+   ```
 6. `curl -s http://127.0.0.1:8808/metrics` answers Prometheus text; with an
    `X-Forwarded-For` header it answers 404.
 7. Tear it down and drop the tokens:

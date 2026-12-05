@@ -3,6 +3,7 @@ import process from "node:process";
 import { setTimeout } from "node:timers";
 
 const PORT = Number(process.env.PORT ?? 11999);
+const HOST = process.env.HOST ?? "127.0.0.1";
 const SLOW_MS = 90_000;
 
 createServer((req, res) => {
@@ -20,4 +21,4 @@ createServer((req, res) => {
     const reply = { model: body.model, message: { role: "assistant", content: "A stand-in answer." }, done: true };
     setTimeout(() => send(200, reply), last.includes("slow") ? SLOW_MS : 1_500);
   });
-}).listen(PORT, "127.0.0.1", () => process.stdout.write(`stand-in cloud on http://127.0.0.1:${PORT}\n`));
+}).listen(PORT, HOST, () => process.stdout.write(`stand-in cloud on http://${HOST}:${PORT}\n`));
