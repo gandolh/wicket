@@ -393,3 +393,7 @@ ro-housing's brief 45 dropped Fill the gaps, its one call to Wicket. The owner-s
 ## [2026-12-05] done | Task 25: The local container check answers calls through the stand-in cloud
 
 `infrastructure/docker-compose.stand-in.yml` adds a `stand-in-cloud` service that runs `docs/images/stand-in-cloud.mjs` and points `wicket-api` at it, over any key in `.env`; the script now takes `HOST` from the environment. `docs/owner-setup.md` section 4 shows the run with it. Checked as written: without the file a call ended `failed` for the missing key, with it `done` with "A stand-in answer.", and a "slow" prompt was still running after 3 seconds. See [briefs/done/25-a-local-check-answers-through-the-stand-in.md](briefs/done/25-a-local-check-answers-through-the-stand-in.md).
+
+## [2026-12-05] done | Task 26: Unslop Wicket's UI text
+
+The owner approved the unslop pass on 2026-12-05, each owner call at its recommendation. The Clear queue dialog's empty-queue line is two short sentences; the 15 UI lines with an apostrophe use the curly one the board drew; "aborts" stays in the Force close dialog and leaves the glossary's `_Avoid_`; the passive lines and the plain account page stay. See [briefs/done/26-unslop-the-ui.md](briefs/done/26-unslop-the-ui.md).

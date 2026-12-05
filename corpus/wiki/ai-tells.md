@@ -1,12 +1,14 @@
 ---
-summary: What an unslop pass would change in Wicket's UI text and look, researched 2026-12-01 (brief 23, nothing changed). The words are nearly clean (1 Change, 3 Owner, 15 Keep of 19 findings; no AI vocabulary, no em dash, no exclamation mark, no emoji; the page shows no server text). The look is clean (detector 0 hits on 34 files, with and without config; 13 judged findings, 12 Keep, 1 Owner, 0 Change). The Change row waits in the todo for the owner's go.
-updated: 2026-12-01
+summary: What an unslop pass would change in Wicket's UI text and look, researched 2026-12-01 (brief 23, nothing changed). The words are nearly clean (1 Change, 3 Owner, 15 Keep of 19 findings; no AI vocabulary, no em dash, no exclamation mark, no emoji; the page shows no server text). The look is clean (detector 0 hits on 34 files, with and without config; 13 judged findings, 12 Keep, 1 Owner, 0 Change). Built 2026-12-05 as brief 26 with the recommended owner calls (curly apostrophes; keep the rest).
+updated: 2026-12-05
 ---
 
 # AI tells in Wicket's text and look
 
 Research for [brief 23](../briefs/done/23-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed. The one
-Change finding is in [the todo](../todos/unslop-the-ui.md), which waits for the owner's go. Quoted strings are copied
+Change finding is in [the todo](../todos/unslop-the-ui.md). The owner approved it on 2026-12-05 and
+[brief 26](../briefs/done/26-unslop-the-ui.md) built it with each owner call's recommendation: curly apostrophes, keep
+"aborts" (and drop it from the glossary's `_Avoid_`), keep the passive lines, keep the account page plain. Quoted strings are copied
 from the source as of 2026-12-01.
 
 ## Summary

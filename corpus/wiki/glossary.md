@@ -49,7 +49,7 @@ _Avoid_: main model, primary, provider
 **Force close**:
 Aborting the running job's request from the queue page. Its caller sees
 `cancelled`, and the next ticket runs.
-_Avoid_: kill, stop, abort (fine in code, not in the UI)
+_Avoid_: kill, stop
 
 **Clear queue**:
 Dropping every waiting ticket from the queue page. The running job is left

@@ -1,7 +1,7 @@
 ---
 title: Unslop Wicket's UI text and look
 created: 2026-12-01
-status: open
+status: promoted (brief 26, [26-unslop-the-ui](../briefs/done/26-unslop-the-ui.md))
 ---
 
 The findings and the reasons are in [the wiki page](../wiki/ai-tells.md). This todo waits for the owner's go on it
