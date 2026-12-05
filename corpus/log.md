@@ -389,3 +389,7 @@ The libraries repository's `theme` 1.0.0 is vendored into `web/vendor/theme/` (m
 ## [2026-12-05] done | Task 24: Wicket's docs name just-a-bot as its only caller
 
 ro-housing's brief 45 dropped Fill the gaps, its one call to Wicket. The owner-setup guide's token examples now show one pair, `just-a-bot=<token>`, and say a new caller adds its own; step 9 times about ten `/ask` questions; step 10 checks with one `/ask`. The overview's "Who calls it", the glossary's **App**, api.md's summary and corpus/CLAUDE.md name just-a-bot alone, and the architecture picture lost its ro-housing line. The removal was tried on a Docker copy of the box: with ro-housing's pair gone from `WICKET_APP_TOKENS`, its old token gets 401 and just-a-bot's is answered through a stand-in cloud. See [briefs/done/24-ro-housing-is-no-longer-a-caller.md](briefs/done/24-ro-housing-is-no-longer-a-caller.md).
+
+## [2026-12-05] done | Task 25: The local container check answers calls through the stand-in cloud
+
+`infrastructure/docker-compose.stand-in.yml` adds a `stand-in-cloud` service that runs `docs/images/stand-in-cloud.mjs` and points `wicket-api` at it, over any key in `.env`; the script now takes `HOST` from the environment. `docs/owner-setup.md` section 4 shows the run with it. Checked as written: without the file a call ended `failed` for the missing key, with it `done` with "A stand-in answer.", and a "slow" prompt was still running after 3 seconds. See [briefs/done/25-a-local-check-answers-through-the-stand-in.md](briefs/done/25-a-local-check-answers-through-the-stand-in.md).
