@@ -19,7 +19,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         <main className={GATE}>
           <div className={GATE_CARD}>
             <h1 className="text-title tracking-tight">Wicket</h1>
-            <p role="alert">Wicket can't be reached. Check your connection and try again.</p>
+            <p role="alert">Wicket can’t be reached. Check your connection and try again.</p>
             <button type="button" className={buttonClass()} onClick={() => void session.refresh()}>
               Try again
             </button>

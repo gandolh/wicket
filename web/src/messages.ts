@@ -1,6 +1,6 @@
 import type { AuthError } from "../vendor/ward/ward-auth-react.js";
 
-const UNREACHABLE = "Wicket can't be reached. Check your connection and try again.";
+const UNREACHABLE = "Wicket can’t be reached. Check your connection and try again.";
 
 function waitText(seconds: number): string {
   if (seconds < 90) {
@@ -23,24 +23,24 @@ export function loginMessage(error: AuthError): string {
     case "network":
       return UNREACHABLE;
     default:
-      return "Couldn't sign in. Try again.";
+      return "Couldn’t sign in. Try again.";
   }
 }
 
 export function wardSignInMessage(error: AuthError): string {
   switch (error.code) {
     case "access_denied":
-      return "Ward didn't let you in to Wicket. Sign in with your password, or ask the owner to grant Wicket to your account in Ward.";
+      return "Ward didn’t let you in to Wicket. Sign in with your password, or ask the owner to grant Wicket to your account in Ward.";
     case "ward_unavailable":
-      return "Ward isn't answering. Sign in with your password instead.";
+      return "Ward isn’t answering. Sign in with your password instead.";
     case "ward_misconfigured":
-      return "Sign in with Ward isn't set up right on this server. Sign in with your password.";
+      return "Sign in with Ward isn’t set up right on this server. Sign in with your password.";
     case "invalid_callback":
       return "That Ward sign-in expired. Try again.";
     case "network":
       return UNREACHABLE;
     default:
-      return "Couldn't sign in with Ward. Try again, or sign in with your password.";
+      return "Couldn’t sign in with Ward. Try again, or sign in with your password.";
   }
 }
 
@@ -51,7 +51,7 @@ export function sessionReasonMessage(reason: string | undefined): string | null 
     case "ward_session_ended":
       return "Your Ward session ended. Sign in again.";
     case "ward_misconfigured":
-      return "Sign in with Ward isn't set up right on this server. Sign in with your password.";
+      return "Sign in with Ward isn’t set up right on this server. Sign in with your password.";
     default:
       return null;
   }
@@ -72,18 +72,18 @@ export function accountMessage(error: AuthError): string {
     case "ward_account_in_use":
       return "That Ward account is linked to another Wicket user.";
     case "access_denied":
-      return "Ward didn't let you in to Wicket. Grant Wicket to your account in Ward, then try again.";
+      return "Ward didn’t let you in to Wicket. Grant Wicket to your account in Ward, then try again.";
     case "invalid_callback":
       return "That Ward sign-in expired. Try again.";
     case "ward_unavailable":
-      return "Ward isn't answering right now. Try again later.";
+      return "Ward isn’t answering right now. Try again later.";
     case "ward_misconfigured":
-      return "Ward isn't set up right on this server. Check the WARD_OIDC settings.";
+      return "Ward isn’t set up right on this server. Check the WARD_OIDC settings.";
     case "unauthorized":
       return "Your session ended. Sign in again.";
     case "network":
       return UNREACHABLE;
     default:
-      return "That didn't work. Try again.";
+      return "That didn’t work. Try again.";
   }
 }

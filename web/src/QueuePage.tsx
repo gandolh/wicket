@@ -42,7 +42,7 @@ export function QueuePage() {
       setNotice({ text: await action(), error: false });
     } catch (error) {
       if ((error as Error).name !== "Unauthorized")
-        setNotice({ text: "That didn't work. Wicket may be down; try again.", error: true });
+        setNotice({ text: "That didn’t work. Wicket may be down; try again.", error: true });
     }
     queue.refresh();
     records.refresh();
@@ -108,7 +108,7 @@ export function QueuePage() {
                 <path d="M12 7.5v5M12 16v.5" />
               </svg>
               <p>
-                Wicket's API isn't answering.
+                Wicket’s API isn’t answering.
                 {queue.fetchedAt ? ` Showing what it said at ${clock(queue.fetchedAt)}.` : ""} Trying again every few
                 seconds.
               </p>
@@ -133,7 +133,7 @@ export function QueuePage() {
                         title={`Force close ticket ${running.ticket}?`}
                         description={
                           <p className="mb-2">
-                            Wicket aborts {running.app}'s call
+                            Wicket aborts {running.app}’s call
                             {running.model && (
                               <>
                                 {" "}
@@ -179,7 +179,7 @@ export function QueuePage() {
                       <>
                         <p className="mb-2">
                           {waiting === 0
-                            ? "Nobody is waiting right now; clearing drops any ticket that joins before you confirm."
+                            ? "Nobody is waiting. Clearing drops any ticket that joins before you confirm."
                             : waiting === 1
                               ? "The waiting ticket is dropped, and its app sees it as cancelled."
                               : `The ${waiting} waiting tickets are dropped, and their apps see them as cancelled.`}
