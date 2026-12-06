@@ -3,10 +3,10 @@
 One queue for every LLM call a small set of self-hosted apps makes. It holds the Ollama key, puts every call in one first-come-first-served line with a ticket number, and runs one call at a time.
 
 <p align="center">
-  <img src="docs/images/hero.webp" width="100%" alt="The Wicket queue page: now serving ticket 3, a running call from just-a-bot to gpt-oss:120b, two ro-housing tickets waiting with a Clear queue button, calls per app, and two recent calls, one failed and one OK">
+  <img src="docs/images/hero.webp" width="100%" alt="The Wicket queue page: a card reading Now serving 3, 2 waiting, with the running call from just-a-bot to gpt-oss:120b and a Force close button, a Waiting card with tickets 4 and 5 and a Clear queue button, and beside them Calls per app for the last 24 hours and two recent calls, one failed and one OK">
 </p>
 
-**Status:** Personal tool, built 2026-11-04. The container was built and run locally on 2026-11-04; not deployed yet. Putting it on a VPS is in [docs/owner-setup.md](docs/owner-setup.md).
+**Status:** Personal tool, built 2026-11-04 and running on the owner's VPS; the last rollout the corpus records was on 2026-11-28. Since then the colour mode's own key, the shared theme library and a pass over the page's wording are built on `main` and wait for a deploy; the images show `main` on 2026-12-06. Today one app calls it, just-a-bot, the owner's Discord bot. Putting it on a VPS is in [docs/owner-setup.md](docs/owner-setup.md).
 
 A wicket is the small door in a big gate that lets people through one at a time.
 
@@ -24,7 +24,9 @@ Without it, every app keeps its own copy of the key and two apps calling at once
 
 | Clear queue asks first | After a force close |
 |---|---|
-| ![The Clear queue dialog: the 2 waiting tickets are dropped and their apps see them as cancelled; the running call goes on](docs/images/clear-queue-confirm.webp) | ![The queue page after Force close: nothing running, nobody waiting, and the recent calls show tickets 3 to 5 cancelled, ticket 2 failed and ticket 1 OK](docs/images/after-force-close.webp) |
+| ![The Clear the queue? dialog: the 2 waiting tickets are dropped and their apps see them as cancelled; the running call goes on, use Force close for that; Cancel and Clear queue buttons](docs/images/clear-queue-confirm.webp) | ![The queue page after Force close: a "Force closed ticket 3" note, nothing running, nobody waiting, and the recent calls show tickets 3 to 5 cancelled, ticket 2 failed and ticket 1 OK](docs/images/after-force-close.webp) |
+
+The app, prompts and account are dummies, and the calls went to a stand-in for the cloud that sends nothing anywhere. How each image was made: [docs/images/shots.md](docs/images/shots.md).
 
 ## How it works
 
