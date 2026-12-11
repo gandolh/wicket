@@ -397,3 +397,7 @@ ro-housing's brief 45 dropped Fill the gaps, its one call to Wicket. The owner-s
 ## [2026-12-05] done | Task 26: Unslop Wicket's UI text
 
 The owner approved the unslop pass on 2026-12-05, each owner call at its recommendation. The Clear queue dialog's empty-queue line is two short sentences; the 15 UI lines with an apostrophe use the curly one the board drew; "aborts" stays in the Force close dialog and leaves the glossary's `_Avoid_`; the passive lines and the plain account page stay. See [briefs/done/26-unslop-the-ui.md](briefs/done/26-unslop-the-ui.md).
+
+## [2026-12-11] done | Task 27: dependency install scripts run only when approved
+
+5d8865a. house-style 1.7.0: `npm ci` fails on an install script `package.json` has not reviewed. `docs-site`: denied `@swc/core`, `core-js`. root: denied `better-sqlite3`, `esbuild`. See [the brief](briefs/done/27-house-style-1-7-0-install-scripts-run-only-when-approved.md).
