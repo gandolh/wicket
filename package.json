@@ -49,5 +49,9 @@
   "license": "MIT",
   "overrides": {
     "shell-quote": "1.11.0"
+  },
+  "allowScripts": {
+    "better-sqlite3": false,
+    "esbuild": false
   }
 }
