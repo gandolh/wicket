@@ -23,7 +23,7 @@ In the running API: `glob` and `minimatch` under the static files plugin, which 
 | root | 11 (1 critical, 1 high, 9 moderate) | 0 |
 | `docs-site/` | 43 (17 critical, 4 high, 22 moderate) | 0 |
 
-The After column was tested on a copy of each lockfile only. No install, test or image build has run with the new versions yet; that is this brief's job.
+The After column was tested on a copy of each lockfile. On 2026-12-12 that lockfile also went through an install, the typecheck, the tests and a build in a container on Node 26.15.0; Task 29 has the result. No lint, no image build and no run on Node 24 yet; that is this brief's job.
 
 | Package | Now | To | Where | Why |
 |---|---|---|---|---|
@@ -67,6 +67,7 @@ These follow inside the ranges the lockfile already allows: `cross-spawn` 7.1.2,
 All settled. None is open.
 
 - **The docs overrides were tried here already.** On 2026-12-12 a copy of `docs-site` was built with and without them: both finished with the same 116 files, and only webpack's internal numbers and their hashes differed.
+- **Node 26 comes next, in Task 29.** 24.24.0 is the safe stop on the way, and the fallback. Built in one run, the two need one image build, after Task 29.
 - **If one new version breaks something a small change can't fix, leave that one at its old version**, finish the rest, and say so in the outcome and in a todo. Nothing here is worth a rewrite.
 - **Never `npm audit fix --force`.** What it offers here are downgrades.
 
