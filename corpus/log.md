@@ -401,3 +401,7 @@ The owner approved the unslop pass on 2026-12-05, each owner call at its recomme
 ## [2026-12-11] done | Task 27: dependency install scripts run only when approved
 
 5d8865a. house-style 1.7.0: `npm ci` fails on an install script `package.json` has not reviewed. `docs-site`: denied `@swc/core`, `core-js`. root: denied `better-sqlite3`, `esbuild`. See [the brief](briefs/done/27-house-style-1-7-0-install-scripts-run-only-when-approved.md).
+
+## [2026-12-12] todo | Task 28 filed: security updates: Node 24.24.0, SQLite and the docs build
+
+The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. Wicket's image runs a Node two security releases old, and `npm audit` reports 54 findings, 43 of them in the docs site's build. [Task 28](briefs/todo/28-security-updates-node-24-24-0-sqlite-and-the-docs-build.md) has the versions, the reasons and the checks. The new versions were only resolved in a copy of the lockfile; nothing was installed or changed here.
