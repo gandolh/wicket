@@ -404,8 +404,12 @@ The owner approved the unslop pass on 2026-12-05, each owner call at its recomme
 
 ## [2026-12-12] todo | Task 28 filed: security updates: Node 24.24.0, SQLite and the docs build
 
-The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. Wicket's image runs a Node two security releases old, and `npm audit` reports 54 findings, 43 of them in the docs site's build. [Task 28](briefs/todo/28-security-updates-node-24-24-0-sqlite-and-the-docs-build.md) has the versions, the reasons and the checks. The new versions were only resolved in a copy of the lockfile; nothing was installed or changed here.
+The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. Wicket's image runs a Node two security releases old, and `npm audit` reports 54 findings, 43 of them in the docs site's build. [Task 28](briefs/done/28-security-updates-node-24-24-0-sqlite-and-the-docs-build.md) has the versions, the reasons and the checks. The new versions were only resolved in a copy of the lockfile; nothing was installed or changed here.
 
 ## [2026-12-12] todo | Task 29 filed: Node 26.15.0 and npm 11.21.3
 
 The owner asked to move every repo to Node 26, and npm with it. [Task 29](briefs/todo/29-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md) has the files and the versions; it comes after Task 28. npm 11.21.3 comes with Node 26, and npm 12 waits for Node 27. In a trial run in a container, 7 web tests failed over Node's own `localStorage`; the brief has the cure. No code or version changed here.
+
+## [2026-12-14] done | Task 28: security updates: Node 24.24.0, SQLite and the docs build
+
+House-style 1.9.0, `better-sqlite3` 13.2.0, the docs overrides, and the image on Node 24.24.0. `npm audit` is 0 in both folders. See [the brief](briefs/done/28-security-updates-node-24-24-0-sqlite-and-the-docs-build.md).

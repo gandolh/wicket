@@ -99,3 +99,19 @@ All settled. None is open.
 - The controller's image build passes, its container answers its health check, and `node --version` in it says v24.24.0.
 - The outcome names the owner step: deploy `wicket` and its docs.
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-14)
+
+Built in 9bb7c1d, the dependency commit after it and the image commit after that (see `git log`).
+
+- House-style 1.9.0 synced; `eslint` 10.17.0 and `typescript-eslint` 8.75.0. The newer lint found nothing new (53 warnings, all non-null assertions that were there before; 0 errors), and `check-base-ui` reports 0 errors.
+- `better-sqlite3` 13.2.0 (lockfile: 13.2.0). The docs overrides went into `docs-site/package.json` as listed; `npm update` and `npm audit fix` (no `--force`) brought the transitive packages up.
+- `npm audit`: root 0, `docs-site` 0 (was 11 and 43).
+- Install scripts: `npm install-scripts ls` reports nothing unreviewed in either folder. `package.json` already had `better-sqlite3: false` in `allowScripts` and no old `true` line, so there was nothing to change; `npm ci` passes in both folders with `strict-allow-scripts=true`.
+- Image: `node:24.24.0-alpine` in `infrastructure/Dockerfile` (three stages) and `infrastructure/docker-compose.stand-in.yml`. The one `24.22.1` left in the docs is a dated owner step in `wiki/status.md` and stays.
+- Typedoc kept the `minimatch` ^11 override and the docs build works.
+- No app source changed.
+
+**Checks run:** root `npm run check` exit 0 (19 test files, 230 tests); `npm run docs` in `docs-site` exit 0, no broken link; `npm ci` in both folders exit 0; `npm audit` 0 in both. **Skipped:** image build, health check and `node --version` in it (the controller's step).
+
+**Owner steps:** from the vps-deploy checkout, once for Task 28 and Task 29 together: `node cli.ts wicket server`, then `node cli.ts wicket-docs deploy`.
