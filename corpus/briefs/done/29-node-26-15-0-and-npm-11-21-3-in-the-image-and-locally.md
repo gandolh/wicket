@@ -75,3 +75,18 @@ All settled. None is open.
 - The controller's image build passes, the container answers its health check, and `node --version` in it says v26.15.0.
 - The outcome names the owner step: deploy `wicket`, once for this and Task 28 together.
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-14)
+
+Built in the two commits before the closeout (`git log`): the versions, then the Vitest flag.
+
+- `.nvmrc` 26.15.0; `nvm exec npm --version` at the root prints "Running node v26.15.0 (npm v11.21.3)".
+- Image: `node:26.15.0-alpine` in all three stages of `infrastructure/Dockerfile` and in `infrastructure/docker-compose.stand-in.yml`.
+- `engines`: `node >=26` in both `package.json` files, `npm >=11.21.3` in the root one. `@types/node` 26.6.12.
+- `execArgv: ["--no-experimental-webstorage"]` under `test` in `vitest.config.ts`. Without it `web/src/lib/theme.test.tsx` fails 7 tests (`Cannot read properties of undefined (reading 'clear')`); with it they pass. The test files are unchanged.
+- README and `docs/getting-started.md` say Node 26 or later. The dated lines in done briefs, `log.md` and `wiki/status.md` stay.
+- No app source changed. The lockfiles only moved for the `@types/node` and `engines` lines.
+
+**Checks run, on Node 26.15.0:** `npm ci` in both folders exit 0; root `npm run check` exit 0 with 19 test files and 230 tests (Task 28 ran the same 19 and 230 on Node 24); docs build in `docs-site` exit 0, no broken link. **Skipped:** image build, health check and `node --version` in it (the controller's step).
+
+**Owner steps:** from the vps-deploy checkout, once for Task 28 and this one together: `node cli.ts wicket server`, then `node cli.ts wicket-docs deploy`.
