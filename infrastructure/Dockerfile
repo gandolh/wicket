@@ -1,4 +1,4 @@
-FROM node:24.24.0-alpine AS deps
+FROM node:26.15.0-alpine AS deps
 # better-sqlite3 13 ships Node-API prebuilds including linuxmusl-x64, and that
 # prebuilt file is what loads: npm 11 skips its `node-gyp rebuild` install
 # script (it warns that the script isn't in allowScripts). The toolchain is a
@@ -16,7 +16,7 @@ COPY shared ./shared
 COPY server ./server
 RUN npx tsc -b server
 
-FROM node:24.24.0-alpine AS proddeps
+FROM node:26.15.0-alpine AS proddeps
 RUN apk add --no-cache python3 make g++
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
@@ -36,7 +36,7 @@ RUN cd node_modules \
  && find . -type d -name prebuilds -exec sh -c \
       'rm -f "$1"/darwin-*.node "$1"/win32-*.node "$1"/android-*.node' _ {} \;
 
-FROM node:24.24.0-alpine AS prod
+FROM node:26.15.0-alpine AS prod
 LABEL org.opencontainers.image.title="wicket" \
       org.opencontainers.image.description="Wicket API: one queue for every app's LLM calls"
 WORKDIR /app

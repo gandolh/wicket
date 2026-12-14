@@ -3,7 +3,7 @@
 # Its environment wins over .env, so a real OLLAMA_API_KEY there is not sent.
 services:
   stand-in-cloud:
-    image: node:24.24.0-alpine
+    image: node:26.15.0-alpine
     command: ["node", "/stand-in/stand-in-cloud.mjs"]
     environment:
       HOST: 0.0.0.0

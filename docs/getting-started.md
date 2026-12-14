@@ -5,7 +5,7 @@ a VPS is [owner-setup.md](owner-setup.md).
 
 ## Prerequisites
 
-- Node 24 or later.
+- Node 26 or later.
 - For answers, an Ollama Cloud key. Wicket asks Ollama Cloud only. Without a
   key it still runs: every call ends `failed` with "OLLAMA_API_KEY is not
   set", and the queue, the page and sign-in all work.

@@ -46,7 +46,7 @@ The full contract is in [corpus/wiki/api.md](corpus/wiki/api.md).
 
 ## Run it locally
 
-Requires Node 24 or later. Answers need an Ollama Cloud key in `OLLAMA_API_KEY`; without one, every call fails with that reason and the rest still works.
+Requires Node 26 or later. Answers need an Ollama Cloud key in `OLLAMA_API_KEY`; without one, every call fails with that reason and the rest still works.
 
 ```bash
 npm install
