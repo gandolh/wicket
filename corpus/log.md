@@ -417,3 +417,7 @@ House-style 1.9.0, `better-sqlite3` 13.2.0, the docs overrides, and the image on
 ## [2026-12-14] done | Task 29: Node 26.15.0 and npm 11.21.3
 
 `.nvmrc`, `engines`, `@types/node` 26.6.12 and the image on `node:26.15.0-alpine`; Vitest runs with Node's own `localStorage` off. 230 tests as before. See [the brief](briefs/done/29-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md).
+
+## [2026-12-15] todo | Task 30 filed: the docs site drops TypeDoc
+
+Wicket's audit is clean only through a `typedoc > minimatch ^11` override, which works because `shared/src/` has no subfolder: typedoc's glob calls minimatch's now-private `matchOne` on every subfolder, and the same typedoc failed against four other repos' settings that day. The owner chose to drop typedoc there and here. See [the brief](briefs/todo/30-the-docs-site-drops-typedoc.md).
