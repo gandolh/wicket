@@ -21,7 +21,6 @@ const sidebars: SidebarsConfig = {
         { type: 'doc', id: 'wiki/api', label: 'The API contract' },
         { type: 'doc', id: 'wiki/providers', label: 'The cloud call' },
         { type: 'doc', id: 'wiki/sign-in', label: 'Sign-in and routes' },
-        { type: 'link', label: '@wicket/shared (TypeDoc)', href: 'pathname:///reference/' },
       ],
     },
     {

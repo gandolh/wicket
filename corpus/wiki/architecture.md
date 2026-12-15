@@ -40,8 +40,7 @@ Like brief-board, without its CLI:
 
 Beside them, `docs-site/` is the Docusaurus docs site: its own npm package
 with its own lockfile, not a workspace, so the API image's `npm ci` never
-installs the docs toolchain. It renders this wiki and `docs/`, with TypeDoc
-over `shared`, into `docs-site/dist` (`npm run docs`).
+installs the docs toolchain. It renders this wiki and `docs/` into `docs-site/dist` (`npm run docs`).
 
 ## The server's layout
 

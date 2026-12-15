@@ -41,10 +41,7 @@ const config: Config = {
   ],
   themeConfig: {
     colorMode: { defaultMode: 'light', disableSwitch: true, respectPrefersColorScheme: false },
-    navbar: {
-      title: 'Wicket',
-      items: [{ href: 'pathname:///reference/', label: 'API reference', position: 'right' }],
-    },
+    navbar: { title: 'Wicket' },
   } satisfies Preset.ThemeConfig,
 }
 

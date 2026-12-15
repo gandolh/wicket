@@ -44,8 +44,7 @@ turned out to be 6.55 GB. **Not deployed.** Everything the deploy needs is in
 - **README, docs, docs site** (brief 07, captures retaken in 08). A landing
   README with captures against a stand-in cloud (a dummy account and dummy
   calls), `docs/getting-started.md`, `docs/architecture.md` with a diagram,
-  and `docs-site/`: Docusaurus over the wiki and `docs/`, TypeDoc over
-  `shared`, base `/wicket/docs/`. It is a separate package, not a workspace
+  and `docs-site/`: Docusaurus over the wiki and `docs/`, base `/wicket/docs/`. It is a separate package, not a workspace
   ([open-questions.md](open-questions.md)).
 
 86 tests; typecheck, lint and the docs build clean (2026-11-04).

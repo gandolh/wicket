@@ -7,5 +7,3 @@ node_modules/
 #   scripts/sync-corpus.mjs renders corpus/ and the repo's docs/ into here
 docs/wiki/
 docs/guides/
-#   typedoc renders the shared contract into here
-static/reference/

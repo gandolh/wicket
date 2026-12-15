@@ -7,7 +7,6 @@ by hand except the landing page, the sidebar and the theme:
 |---|---|---|
 | Guides | `docs/*.md` and `docs/images/` | `docs/guides/` |
 | Wiki | `corpus/wiki/*.md`, `corpus/log.md` | `docs/wiki/` |
-| Reference | TypeDoc over `shared/src/index.ts` | `static/reference/` |
 
 `scripts/sync-corpus.mjs` renders the first two on every build. Edit the
 corpus and `docs/`, never the rendered copies (they are git-ignored).
@@ -16,13 +15,11 @@ corpus and `docs/`, never the rendered copies (they are git-ignored).
 
 It is its own npm package with its own lockfile, not one of the repo's
 workspaces. The API's image runs `npm ci` over every workspace, and the docs
-toolchain has no place in that build. TypeDoc reads `shared/`, so install the
-repo root first.
+toolchain has no place in that build.
 
 ```bash
-npm install                  # repo root, once
 npm ci --prefix docs-site    # once
-npm run docs                 # from the repo root: sync, reference, build into docs-site/dist
+npm run docs                 # from the repo root: sync, build into docs-site/dist
 ```
 
 `npm start --prefix docs-site` serves it with live reload. The base path is
