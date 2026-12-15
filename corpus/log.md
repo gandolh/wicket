@@ -420,4 +420,8 @@ House-style 1.9.0, `better-sqlite3` 13.2.0, the docs overrides, and the image on
 
 ## [2026-12-15] todo | Task 30 filed: the docs site drops TypeDoc
 
-Wicket's audit is clean only through a `typedoc > minimatch ^11` override, which works because `shared/src/` has no subfolder: typedoc's glob calls minimatch's now-private `matchOne` on every subfolder, and the same typedoc failed against four other repos' settings that day. The owner chose to drop typedoc there and here. See [the brief](briefs/todo/30-the-docs-site-drops-typedoc.md).
+Wicket's audit is clean only through a `typedoc > minimatch ^11` override, which works because `shared/src/` has no subfolder: typedoc's glob calls minimatch's now-private `matchOne` on every subfolder, and the same typedoc failed against four other repos' settings that day. The owner chose to drop typedoc there and here. See [the brief](briefs/done/30-the-docs-site-drops-typedoc.md).
+
+## [2026-12-15] done | Task 30: the docs site drops TypeDoc
+
+typedoc, its minimatch override and the `/wicket/docs/reference/` pages are gone; the audit is 0 without the override. 230 tests as before. Owner step: `node cli.ts wicket-docs deploy` from vps-deploy. See [the brief](briefs/done/30-the-docs-site-drops-typedoc.md).

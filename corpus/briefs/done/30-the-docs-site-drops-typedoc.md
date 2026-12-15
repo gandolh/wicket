@@ -74,3 +74,9 @@ All settled. None is open.
 - `npm run check` exits 0 with the same test count as before.
 - The outcome names the owner step: `node cli.ts wicket-docs deploy` from vps-deploy.
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-15)
+
+Done in c8881a8. typedoc, its `ref` script, its `typedoc > minimatch` override, `typedoc.json`, the gitignore entries, the navbar and sidebar links, the landing-page and README Reference rows, the "install the repo root first" note and the corpus mentions are gone. Nothing else in `docs-site` reads `shared/`, so the root install is no longer needed for the docs build. The lockfile lost typedoc, mini-shiki, the shiki packages, markdown-it with linkify-it, mdurl, uc.micro and punycode.js, typedoc's nested minimatch, brace-expansion and balanced-match, `@isaacs/nonrecursive-glob-match`, and `yaml` (only typedoc used it). `npm audit` reports 0 in `docs-site/` and at the root; `npm run docs` exits 0 and `dist/` has no `reference/` folder. `npm run check` exits 0 with 19 test files and 230 tests, as before (230 before).
+
+**Owner step:** from the vps-deploy checkout, `node cli.ts wicket-docs deploy`.
