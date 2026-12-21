@@ -85,3 +85,9 @@ All settled. None is open.
 
 - 2026-12-21, owner: one set of sign-in words for every app, with the app's name in them; a sign-in cancelled
   at Ward reads "Sign-in cancelled.". The form hook and the origin check are task 15's technical calls.
+
+## Outcome (2026-12-21)
+
+ward-auth 1.3.0 is vendored in `server/vendor/ward/` and `web/vendor/ward/`. `web/src/messages.ts` is one `authMessages("Wicket")` destructuring, `LoginPage.tsx` takes its form from `useSignInForm`, and the queue routes import Ward's `sameOrigin`. One test sentence changed (`LinkWard.test.tsx`: "That isn't your current password."). No e2e folder exists. `npm run check` exits 0 with 230 tests (230 before); `npm run build` exits 0.
+
+**Owner step:** from the vps-deploy checkout, `node cli.ts wicket all`.

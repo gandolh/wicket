@@ -425,3 +425,7 @@ Wicket's audit is clean only through a `typedoc > minimatch ^11` override, which
 ## [2026-12-15] done | Task 30: the docs site drops TypeDoc
 
 typedoc, its minimatch override and the `/wicket/docs/reference/` pages are gone; the audit is 0 without the override. 230 tests as before. Owner step: `node cli.ts wicket-docs deploy` from vps-deploy. See [the brief](briefs/done/30-the-docs-site-drops-typedoc.md).
+
+## [2026-12-21] done | Task 31: the sign-in words, form and origin check come from Ward 1.3.0
+
+ward-auth 1.3.0 vendored in both folders; the messages, the sign-in form hook and `sameOrigin` are Ward's. 230 tests as before. Owner step: `node cli.ts wicket all` from vps-deploy. See [the brief](briefs/done/31-the-sign-in-words-the-sign-in-form-and-the-origin-check-come-from-ward-1-3-0.md).
