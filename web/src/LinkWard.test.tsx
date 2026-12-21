@@ -41,7 +41,7 @@ describe("Link Ward", () => {
     const field = screen.getByLabelText("Current password");
     await userEvent.type(field, "wrong-wrong-wrong");
     await userEvent.click(screen.getByRole("button", { name: "Link Ward" }));
-    expect(screen.getByRole("alert").textContent).toContain("Wrong password");
+    expect(screen.getByRole("alert").textContent).toContain("That isn't your current password.");
     expect(document.activeElement).toBe(field);
     expect(field.getAttribute("aria-invalid")).toBe("true");
   });

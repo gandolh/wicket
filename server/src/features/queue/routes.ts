@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { clearResponseSchema, errorBodySchema, forceCloseResponseSchema, queueResponseSchema } from "@wicket/shared";
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { sameOrigin } from "../../../vendor/ward/ward-auth.js";
 import { fail } from "../../plugins/errors.js";
 import type { Queue } from "./queue.js";
 
@@ -8,20 +9,6 @@ export interface QueueRoutesOptions {
   queue: Queue;
   now: () => number;
   publicOrigin: string;
-}
-
-function sameOrigin(request: FastifyRequest, publicOrigin: string): boolean {
-  const fetchSite = request.headers["sec-fetch-site"];
-  if (typeof fetchSite === "string" && fetchSite !== "" && fetchSite !== "same-origin") return false;
-  const origin = request.headers.origin;
-  if (typeof origin === "string" && origin !== "") {
-    try {
-      return new URL(origin).origin === publicOrigin;
-    } catch {
-      return false;
-    }
-  }
-  return true;
 }
 
 export const queueRoutes: FastifyPluginAsyncZod<QueueRoutesOptions> = async (app, { queue, now, publicOrigin }) => {

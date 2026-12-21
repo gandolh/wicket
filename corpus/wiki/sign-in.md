@@ -1,5 +1,5 @@
 ---
-summary: Who gets into which route, as built 2026-11-04. The vendored ward-auth 1.1.0 as the session guard (cookie wicket_session on /wicket-api, rename off, no sign-up); the two families of routes (app tokens for /v1/jobs, sessions for /v1/queue and /v1/records) and why neither opens the other; why sessions may write here unlike brief-board, and the Origin check on the two admin writes; the 401 rewritten into the API's error shape; /metrics refused through a proxy; accounts and the seed; the settings.
+summary: Who gets into which route, as built 2026-11-04. The vendored ward-auth 1.3.0 as the session guard (cookie wicket_session on /wicket-api, rename off, no sign-up); the two families of routes (app tokens for /v1/jobs, sessions for /v1/queue and /v1/records) and why neither opens the other; why sessions may write here unlike brief-board, and the Origin check on the two admin writes; the 401 rewritten into the API's error shape; /metrics refused through a proxy; accounts and the seed; the settings.
 updated: 2026-11-11
 ---
 
@@ -14,7 +14,7 @@ for callers"). The code wins where this page and it disagree:
 ## The two guards
 
 - **The session guard** is the vendored `wardAuth` plugin
-  (`server/vendor/ward/`, ward-auth 1.1.0, vendored 2026-11-19 with the Ward
+  (`server/vendor/ward/`, ward-auth 1.3.0, vendored 2026-12-21 with the Ward
   repo's `npm run vendor`; first vendored as 0.7.0 on 2026-11-04), registered
   before any route. Cookie `wicket_session`, path `/wicket-api` (the
   browser-visible prefix, `WICKET_API_PREFIX`), `SameSite=Lax`, auth routes
@@ -40,7 +40,7 @@ clear queue are POSTs from the page. The worst a stray script could do is
 cancel calls, which their callers retry. Two defences stay:
 
 - the cookie's `SameSite=Lax`, so another site's form can't post with it;
-- `sameOrigin` on the two admin POSTs: a browser that sends `Sec-Fetch-Site`
+- Ward's `sameOrigin` (vendored) on the two admin POSTs: a browser that sends `Sec-Fetch-Site`
   other than `same-origin`, or an `Origin` that isn't `PUBLIC_ORIGIN`, gets
   403 `cross_site`. A request with neither header (a script, curl) passes.
 
