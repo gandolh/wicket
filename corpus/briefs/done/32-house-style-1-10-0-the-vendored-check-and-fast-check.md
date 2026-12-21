@@ -68,3 +68,7 @@ All settled. None is open.
 ## Owner decisions
 
 - 2026-12-21, owner: write all the briefs. A brief per repo replaces the plan to let the next sweep carry the switch.
+
+## Outcome (2026-12-21)
+
+house-style 1.10.0 synced; `check` calls `vendor/house-style/bin/check.mjs` with the same five steps and `check:fast` calls `vendor/house-style/bin/check-fast.mjs`; `scripts/check.mjs` and `scripts/check-fast.mjs` are deleted (`scripts/conventions.json` stays). The grep for the old names finds nothing. `npm run check` exits 0; `check:fast` with one changed file exits 0. 230 tests as before.

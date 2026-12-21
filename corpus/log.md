@@ -429,3 +429,7 @@ typedoc, its minimatch override and the `/wicket/docs/reference/` pages are gone
 ## [2026-12-21] done | Task 31: the sign-in words, form and origin check come from Ward 1.3.0
 
 ward-auth 1.3.0 vendored in both folders; the messages, the sign-in form hook and `sameOrigin` are Ward's. 230 tests as before. Owner step: `node cli.ts wicket all` from vps-deploy. See [the brief](briefs/done/31-the-sign-in-words-the-sign-in-form-and-the-origin-check-come-from-ward-1-3-0.md).
+
+## [2026-12-21] done | Task 32: house-style 1.10.0, the vendored check and fast check
+
+`vendor/house-style/` is 1.10.0; the gate and the fast check run the vendored scripts and the repo's two copies are gone. No deploy. See [the brief](briefs/done/32-house-style-1-10-0-the-vendored-check-and-fast-check.md).
