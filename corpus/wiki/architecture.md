@@ -1,6 +1,6 @@
 ---
-summary: How Wicket is put together, as built 2026-11-04 (briefs 01-08). Three npm workspaces (shared contract, Fastify + SQLite server, React page) and a separate Docusaurus docs-site package; the server's layout since 2026-11-11 (server.ts, app.ts, config.ts, plugins/, features/ health, metrics, jobs, queue and records, lib/, db/, testing/) and its registration order; how a job moves through the queue, Ollama Cloud and the records; the two guards (app tokens for jobs, sessions for the admin routes); the settings; how it runs locally and on the VPS as one container (cloud only since 2026-11-04, no model on the box), and what the local runs of the image measured.
-updated: 2026-11-11
+summary: How Wicket is put together, as built 2026-11-04 (briefs 01-08). Three npm workspaces (shared contract, Fastify + SQLite server, React page) and a separate Docusaurus docs-site package; the server's layout since 2026-11-11 (server.ts, app.ts, config.ts, plugins/, features/ health, metrics, jobs, queue and records, lib/, db/, testing/) and its registration order; how a job moves through the queue, Ollama Cloud and the records; what the checked model of the queue says since 2026-12-22 (what holds, what breaks, why Force close doesn't put two calls on the model); the two guards (app tokens for jobs, sessions for the admin routes); the settings; how it runs locally and on the VPS as one container (cloud only since 2026-11-04, no model on the box), and what the local runs of the image measured.
+updated: 2026-12-22
 ---
 
 # Architecture
@@ -95,6 +95,23 @@ in `scripts/conventions.json` for the `/` redirect) and dependency-cruiser
 Force close aborts the running job's request (one `AbortController` per job).
 A cancel is not a failure: the runner tells a cancel from a timeout by which
 signal fired.
+
+## What the model says about the queue
+
+The queue has a checked model, the [verify-queue skill](../../.claude/skills/verify-queue/SKILL.md) (2026-12-22): TLC
+tries every order in which apps, the page and a restart can meet. `check:conventions` fails when the code under it
+changes, and the skill says what to do then.
+
+- **Holds:** one request open at a time, tickets in order, each ticket ends once, an app that keeps asking is told how
+  its ticket ended, and an old ticket is a 404 after a restart. No method of `Queue` awaits, and that is why.
+- **Broken, each with a brief:** Force close can end the ticket after the one its dialog named
+  ([34](../briefs/todo/34-force-close-ends-the-ticket-it-names.md)); a call posted again after a lost answer runs twice
+  ([35](../briefs/todo/35-a-call-sent-again-gets-its-first-ticket.md)); after a kill, not after a restart, ticket numbers
+  come back ([36](../briefs/todo/36-a-ticket-number-survives-a-kill.md)).
+- **Force close doesn't put two calls on the model.** The next call starts in the same step, but `fetch` closes the
+  connection inside `abort()`. In 30 of 30 runs against a server on the same machine the first connection was gone when
+  the second call arrived. What Ollama Cloud does after a connection closes was not looked at. The queue itself doesn't
+  wait, so a runner that lets a request outlive its abort would break this.
 
 ## Two guards
 

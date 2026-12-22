@@ -125,3 +125,26 @@ leaves out, and the commit it was read from.
 - Before: merge my-personal-skills' branch, push the tag `house-style-v1.11.0`, update the plugin to 0.98.0.
 - Before: Java 11 or later on the machine that builds this (`java -version`). TLC downloads itself.
 - After: read what broke, if anything did, and say which fix goes first.
+
+## Outcome (2026-12-22)
+
+Built in the commits ending in "(brief 33)". No product code changed.
+
+- **The model:** the [verify-queue skill](../../../.claude/skills/verify-queue/SKILL.md), 16 configs. One request open at
+  a time, tickets in order, each ticket ends once, an app that keeps asking is told, and an old ticket is gone after a
+  restart: all hold. Rule 4 breaks.
+- **Suspicion 1 can't happen with today's runner.** The next call starts in the same step, but `fetch` closes the
+  connection inside `abort()`, before `forceClose()` returns. In 30 of 30 runs against a server on the same machine the
+  model's side never had two open. What Ollama Cloud does after a connection closes was not looked at. A runner that is
+  slow to stop would break the rule (`Queue.slow-to-stop.cfg`), and two replays with the real runner watch for it.
+- **Suspicion 2 happens:** [task 35](../todo/35-a-call-sent-again-gets-its-first-ticket.md).
+- **Two that nobody suspected:** Force close can end the ticket after the one its dialog named ([task
+  34](../todo/34-force-close-ends-the-ticket-it-names.md)), and after a kill the ticket numbers are given out again
+  ([task 36](../todo/36-a-ticket-number-survives-a-kill.md)).
+- **Each fix** holds in the model alone and with the other two, and turned its replay green on a copy of the code.
+- **The skill was tried on two scratch breaks** in that copy: a request that ignores its abort, and a `clear()` that ends
+  nothing. It caught both. With one line changed in `runner.ts`, `check-models.mjs` failed.
+- **The flows:** [user-flows.md](../../../docs/user-flows.md), three charts with 14 to 16 arrows. They were drawn with
+  Mermaid 13.0.0 in a browser. Nobody has looked at them on GitHub, because the commit isn't pushed.
+- **House-style is 1.11.1,** the newest tag. It gave no new finding, so step 1 needed no fix.
+- `npm run check` exit 0: 243 tests, three of them expected to fail.
