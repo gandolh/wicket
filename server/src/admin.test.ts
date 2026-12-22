@@ -182,9 +182,11 @@ describe("the admin routes", () => {
       { cookie, origin: "null" },
     ]) {
       const url = "/wicket-api/v1/queue/running/cancel";
-      const res = await app.inject({ method: "POST", url, headers, payload: { id } });
-      expect(res.statusCode).toBe(403);
-      expect(res.json<ErrorBody>().code).toBe("cross_site");
+      for (const payload of [{ id }, undefined]) {
+        const res = await app.inject({ method: "POST", url, headers, payload });
+        expect(res.statusCode).toBe(403);
+        expect(res.json<ErrorBody>().code).toBe("cross_site");
+      }
     }
     expect(calls[0]!.signal.aborted).toBe(false);
   });

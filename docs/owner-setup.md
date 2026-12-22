@@ -317,7 +317,8 @@ ticket; the result goes into [providers.md](../corpus/wiki/providers.md).
 ## 12. Ticket numbers survive a kill
 
 Since 2026-12-22 the last number given out is written down with its ticket (a `last_ticket` table). Ship it from the
-vps-deploy checkout with `node cli.ts wicket server`.
+vps-deploy checkout with `node cli.ts wicket all`: the same deploy changes what Force close sends, so the page and the
+server go together.
 
 This deploy moves the database to schema 4, and an older image refuses to start on it. To be able to go back, stop the
 container and copy `wicket.sqlite` from `/srv/wicket-api/data` before you deploy.

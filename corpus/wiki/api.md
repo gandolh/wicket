@@ -91,8 +91,9 @@ token that names the app).
   to Ollama aborted. A finished job is left as it was.
 - **A cloud failure fails the job.** When Ollama Cloud errors, times out or
   refuses (a spent quota is a 429), the job ends `failed` with the reason and
-  the next ticket runs. There is no second model. Retry later, or tell your
-  user.
+  the next ticket runs. There is no second model. Retry later with a new
+  `Idempotency-Key` (the old one still answers with the failed job), or tell
+  your user.
 - **A wrong format fails the job, after one retry.** A `"json"` or schema job
   whose answer is still the wrong shape after Wicket asked once more ends
   `failed` (`format_mismatch`). The retry costs a second cloud call; Wicket
@@ -134,7 +135,7 @@ token that names the app).
   page, session only: the newest records, and per app for the last 24 hours
   and 7 days the total, `ok`, `failed` and `cancelled`.
 - The two admin POSTs refuse a browser that says it came from another site
-  (403 `cross_site`).
+  (403 `cross_site`), before the body is read as valid or not.
 - `GET /v1/health`: open, `{ ok: true }`, for the deploy's check.
 - `GET /metrics`: Prometheus text, refused (404) on a request that came
   through a proxy. The box's Prometheus scrapes `127.0.0.1:8808/metrics`.

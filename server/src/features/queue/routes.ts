@@ -18,10 +18,10 @@ export interface QueueRoutesOptions {
 }
 
 export const queueRoutes: FastifyPluginAsyncZod<QueueRoutesOptions> = async (app, { queue, now, publicOrigin }) => {
-  const crossSite = (request: FastifyRequest, reply: FastifyReply): boolean => {
-    if (sameOrigin(request, publicOrigin)) return false;
-    void fail(reply, 403, { code: "cross_site", message: "open Wicket's page from its own address" });
-    return true;
+  // Before the body is checked, so another site gets the same answer whatever it sends.
+  const refuseCrossSite = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
+    if (sameOrigin(request, publicOrigin)) return;
+    await fail(reply, 403, { code: "cross_site", message: "open Wicket's page from its own address" });
   };
 
   app.get("/v1/queue", { schema: { response: { 200: queueResponseSchema } } }, async () => ({
@@ -33,16 +33,14 @@ export const queueRoutes: FastifyPluginAsyncZod<QueueRoutesOptions> = async (app
     body: forceCloseRequestSchema,
     response: { 200: forceCloseResponseSchema, 400: errorBodySchema, 403: errorBodySchema },
   };
-  app.post("/v1/queue/running/cancel", { schema: cancelSchema }, async (request, reply) => {
-    if (crossSite(request, reply)) return reply;
+  app.post("/v1/queue/running/cancel", { schema: cancelSchema, preValidation: refuseCrossSite }, async (request) => {
     const closed = queue.forceClose(request.body.id);
     if (closed) request.log.info("force closed the running job from the queue page");
     return { closed };
   });
 
   const clearSchema = { response: { 200: clearResponseSchema, 403: errorBodySchema } };
-  app.post("/v1/queue/clear", { schema: clearSchema }, async (request, reply) => {
-    if (crossSite(request, reply)) return reply;
+  app.post("/v1/queue/clear", { schema: clearSchema, preValidation: refuseCrossSite }, async (request) => {
     const cleared = queue.clear();
     if (cleared > 0) request.log.info(`cleared ${cleared} waiting job(s) from the queue page`);
     return { cleared };
