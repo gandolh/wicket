@@ -136,7 +136,7 @@ describe("a call sent again because the answer to its POST was lost", () => {
     });
   });
 
-  it.fails("reaches the model once", async () => {
+  it("reaches the model once", async () => {
     const { wicket } = await sendTwice();
     expect(wicket.calls).toHaveLength(1);
   });

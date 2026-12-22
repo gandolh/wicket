@@ -1,12 +1,12 @@
 # Task 35: a call that is sent again gets its first ticket
 
-**Depends on:** none. [Task 34](../done/34-force-close-ends-the-ticket-it-names.md) goes first: it costs more.
+**Depends on:** none. [Task 34](34-force-close-ends-the-ticket-it-names.md) goes first: it costs more.
 
 **Builder:** Sonnet: one optional header and one lookup.
 
 **Before you start:** run `brief-board guide`.
 
-Filed 2026-12-22 by [task 33](../done/33-a-checked-model-of-the-queue.md), which checked the queue in every order of its
+Filed 2026-12-22 by [task 33](33-a-checked-model-of-the-queue.md), which checked the queue in every order of its
 steps and replayed what broke.
 
 ## Context
@@ -70,3 +70,7 @@ All settled. None is open.
 - After: `node cli.ts wicket server` from vps-deploy.
 - After: a brief in just-a-bot, so that its client sends the header and posts once more when no answer comes. Until then
   nobody gains from this task.
+
+## Outcome (2026-12-22)
+
+Built as written; the commit's subject ends in `(brief 35)`. The route reads `Idempotency-Key` through a loose header schema, and `Queue.submit` returns the app's job with that key before the full-line check. The replay passes without `.fails`; queue and route tests cover the cases. The model's `today` configs hold the fixed value, and `Queue.repeats-get-a-new-ticket.cfg` keeps the old one. No caller sends the header yet.

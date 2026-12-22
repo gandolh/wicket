@@ -77,6 +77,39 @@ describe("the job routes' schemas", () => {
   });
 });
 
+describe("the Idempotency-Key header", () => {
+  const post = (key?: string) =>
+    app.inject({
+      method: "POST",
+      url: "/v1/jobs",
+      headers: { ...BOT, ...(key !== undefined && { "idempotency-key": key }) },
+      payload: { messages: [{ role: "user", content: "hello" }] },
+    });
+
+  it("gives the same key one ticket, and no key a new ticket each time", async () => {
+    await start();
+    const key = "k".repeat(100);
+    const first = await post(key);
+    const again = await post(key);
+    expect(again.statusCode).toBe(202);
+    expect(again.json<JobView>().id).toBe(first.json<JobView>().id);
+    expect((await post()).json<JobView>().ticket).toBe(2);
+    expect((await post()).json<JobView>().ticket).toBe(3);
+    expect(logged).not.toContain(key);
+  });
+
+  it("answers an empty or an overlong key with a 400, and takes no ticket", async () => {
+    await start();
+    for (const key of ["", "k".repeat(101)]) {
+      const res = await post(key);
+      expect(res.statusCode).toBe(400);
+      expect(res.json<ErrorBody>().code).toBe("invalid_request");
+      expect(res.json<ErrorBody>().message).toMatch(/^idempotency-key: /);
+    }
+    expect(calls).toHaveLength(0);
+  });
+});
+
 describe("closing the app", () => {
   it("answers a long poll it holds at once, as cancelled, instead of waiting for it", async () => {
     await start();

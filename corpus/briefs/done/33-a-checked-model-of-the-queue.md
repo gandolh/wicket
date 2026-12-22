@@ -137,7 +137,7 @@ Built in the commits ending in "(brief 33)". No product code changed.
   connection inside `abort()`, before `forceClose()` returns. In 30 of 30 runs against a server on the same machine the
   model's side never had two open. What Ollama Cloud does after a connection closes was not looked at. A runner that is
   slow to stop would break the rule (`Queue.slow-to-stop.cfg`), and two replays with the real runner watch for it.
-- **Suspicion 2 happens:** [task 35](../todo/35-a-call-sent-again-gets-its-first-ticket.md).
+- **Suspicion 2 happens:** [task 35](35-a-call-sent-again-gets-its-first-ticket.md).
 - **Two that nobody suspected:** Force close can end the ticket after the one its dialog named ([task
   34](34-force-close-ends-the-ticket-it-names.md)), and after a kill the ticket numbers are given out again
   ([task 36](../todo/36-a-ticket-number-survives-a-kill.md)).

@@ -106,8 +106,9 @@ changes, and the skill says what to do then.
   its ticket ended, and an old ticket is a 404 after a restart. No method of `Queue` awaits, and that is why.
 - **Force close ends the ticket its dialog named, or none.** Its request carries the ticket's id (since brief
   [34](../briefs/done/34-force-close-ends-the-ticket-it-names.md)).
-- **Broken, each with a brief:** a call posted again after a lost answer runs twice
-  ([35](../briefs/todo/35-a-call-sent-again-gets-its-first-ticket.md)); after a kill, not after a restart, ticket numbers
+- **A call sent again under its `Idempotency-Key` takes one turn** (since brief
+  [35](../briefs/done/35-a-call-sent-again-gets-its-first-ticket.md)). Without the header it takes two.
+- **Broken, with a brief:** after a kill, not after a restart, ticket numbers
   come back ([36](../briefs/todo/36-a-ticket-number-survives-a-kill.md)).
 - **Force close doesn't put two calls on the model.** The next call starts in the same step, but `fetch` closes the
   connection inside `abort()`. In 30 of 30 runs against a server on the same machine the first connection was gone when

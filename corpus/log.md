@@ -453,3 +453,7 @@ The [verify-queue skill](../.claude/skills/verify-queue/SKILL.md) models the que
 ## [2026-12-22] done | Task 34: force close ends the ticket it names
 
 `POST /v1/queue/running/cancel` takes `{ id }`, and closes only that ticket. When it had already ended, the page says "Ticket 12 was already over." and the next ticket runs on. A page opened before the deploy sends no id, gets a 400 and says "That didn’t work" until it is reloaded. Owner step: `node cli.ts wicket all` from vps-deploy. See [the brief](briefs/done/34-force-close-ends-the-ticket-it-names.md).
+
+## [2026-12-22] done | Task 35: a call sent again gets its first ticket
+
+`POST /v1/jobs` takes an optional `Idempotency-Key`; an app that posts again after a lost answer gets the ticket it has, and the model works once. The key is per app, in memory, gone with its job. Owner step: `node cli.ts wicket server` from vps-deploy, then a brief in just-a-bot so its client sends the header. See [the brief](briefs/done/35-a-call-sent-again-gets-its-first-ticket.md).

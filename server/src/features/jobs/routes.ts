@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import {
   errorBodySchema,
+  jobHeadersSchema,
   jobParamsSchema,
   jobQuerySchema,
   jobRequestSchema,
@@ -19,7 +20,11 @@ export interface JobsOptions {
 const noSuchJob = (reply: FastifyReply) =>
   fail(reply, 404, { code: "not_found", message: "no such job for this app (a restart forgets every job)" });
 
-const postSchema = { body: jobRequestSchema, response: { 202: jobViewSchema, 503: errorBodySchema } };
+const postSchema = {
+  headers: jobHeadersSchema,
+  body: jobRequestSchema,
+  response: { 202: jobViewSchema, 400: errorBodySchema, 503: errorBodySchema },
+};
 const getSchema = {
   params: jobParamsSchema,
   querystring: jobQuerySchema,
@@ -30,7 +35,7 @@ const deleteSchema = { params: jobParamsSchema, response: { 200: jobViewSchema, 
 export const jobRoutes: FastifyPluginAsyncZod<JobsOptions> = async (app, { queue }) => {
   app.post("/v1/jobs", { schema: postSchema }, async (request, reply) => {
     try {
-      const view = queue.submit(callerOf(request), request.body);
+      const view = queue.submit(callerOf(request), request.body, request.headers["idempotency-key"]);
       return reply.code(202).send(view);
     } catch (error) {
       if (error instanceof QueueFullError) {

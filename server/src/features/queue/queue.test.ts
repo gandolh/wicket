@@ -173,6 +173,55 @@ describe("the queue", () => {
     expect(() => queue.submit("app", ask())).toThrow(QueueFullError);
   });
 
+  it("gives a key that was used its first job, as it is now", async () => {
+    const { queue, calls } = setup();
+    const first = queue.submit("app", ask("a"), "key-1");
+    expect(queue.submit("app", ask("b"), "key-1")).toMatchObject({ id: first.id, ticket: 1, status: "running" });
+    calls[0]!.answer({ text: "the answer" });
+    await settle();
+    expect(queue.submit("app", ask(), "key-1")).toMatchObject({
+      id: first.id,
+      status: "done",
+      result: { text: "the answer" },
+    });
+    expect(calls).toHaveLength(1);
+    expect(queue.submit("app", ask())).toMatchObject({ ticket: 2 });
+  });
+
+  it("gives a key whose job was cancelled the cancelled job", () => {
+    const { queue } = setup();
+    const first = queue.submit("app", ask(), "key-1");
+    queue.cancel(first.id, "app");
+    expect(queue.submit("app", ask(), "key-1")).toMatchObject({ id: first.id, status: "cancelled" });
+  });
+
+  it("keeps a key to its app", () => {
+    const { queue } = setup();
+    const a = queue.submit("just-a-bot", ask(), "key-1");
+    const b = queue.submit("ro-housing", ask(), "key-1");
+    expect(b.id).not.toBe(a.id);
+    expect(b.ticket).toBe(2);
+    expect(queue.submit("ro-housing", ask(), "key-1").id).toBe(b.id);
+  });
+
+  it("finds a key's job while the line is full", () => {
+    const { queue } = setup({ maxWaiting: 1 });
+    queue.submit("app", ask());
+    const waits = queue.submit("app", ask(), "key-1");
+    expect(queue.submit("app", ask(), "key-1")).toMatchObject({ id: waits.id, position: 1 });
+    expect(() => queue.submit("app", ask(), "key-2")).toThrow(QueueFullError);
+  });
+
+  it("forgets a key with its job, after the keep time and at a restart", async () => {
+    const { queue, calls, tick } = setup({ keepFinishedMs: 60_000 });
+    const first = queue.submit("app", ask(), "key-1");
+    calls[0]!.answer();
+    await settle();
+    expect(setup({ firstTicket: 2 }).queue.submit("app", ask(), "key-1").id).not.toBe(first.id);
+    tick(61_000);
+    expect(queue.submit("app", ask(), "key-1")).toMatchObject({ ticket: 2, status: "running" });
+  });
+
   it("records wait and run times, and the outcome", async () => {
     const { queue, calls, records, tick } = setup();
     queue.submit("just-a-bot", ask());

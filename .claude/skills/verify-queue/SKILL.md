@@ -22,15 +22,16 @@ checks it in every order the steps can happen, and a test replays each broken pa
 
 ## What it found
 
-Six rules held in the code of 2026-12-22: the first five and `AnOldTicketIsGone`. Three broke, and two of them still do:
+Six rules held in the code of 2026-12-22: the first five and `AnOldTicketIsGone`. Three broke, and one of them still does:
 
 - **`ForceCloseEndsTheTicketItShows`** (fixed; `Queue.closes-whatever-runs.cfg` still breaks it). The dialog asked
   "Force close ticket 12?", ticket 12 ended by itself, ticket 13 started, you confirmed. The request named no ticket, so
   13 was closed, and the page said "Force closed ticket 12." ([task
   34](../../../corpus/briefs/done/34-force-close-ends-the-ticket-it-names.md)).
-- **`OneTurnPerCall`** (`Queue.today-lost-answer.cfg`). An app posts a call and the answer to the POST is lost. The app
-  posts it again and gets a second ticket. The model works for both, and nobody reads the first answer ([task
-  35](../../../corpus/briefs/todo/35-a-call-sent-again-gets-its-first-ticket.md)).
+- **`OneTurnPerCall`** (fixed for a caller that sends `Idempotency-Key`; `Queue.repeats-get-a-new-ticket.cfg` still
+  breaks it). An app posted a call and the answer to the POST was lost. The app posted it again and got a second ticket.
+  The model worked for both, and nobody read the first answer ([task
+  35](../../../corpus/briefs/done/35-a-call-sent-again-gets-its-first-ticket.md)).
 - **`ATicketNumberIsUsedOnce`** (`Queue.today-killed.cfg`). Tickets 1 and 2 are out when the server is killed. A number
   is written down only when its ticket ends, so the next one is 1 again ([task
   36](../../../corpus/briefs/todo/36-a-ticket-number-survives-a-kill.md)).

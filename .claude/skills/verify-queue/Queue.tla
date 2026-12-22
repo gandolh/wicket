@@ -16,7 +16,7 @@ CONSTANTS
   \* One line for each choice: the code today, then the other way.
   Stops,       \* "in abort()"        | "later": when an aborted request is closed
   Closes,      \* "the ticket it names" | "whatever runs"
-  Repeats,     \* "get a new ticket"  | "get their first ticket"
+  Repeats,     \* "get their first ticket" | "get a new ticket"
   Numbers,     \* "kept at the end"   | "kept when given"
   Takes,       \* "the oldest"        | "the newest"
   Clears,      \* "ends them"         | "drops them"

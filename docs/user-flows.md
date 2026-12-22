@@ -42,8 +42,7 @@ it asks again.
 
 Left out: a call the API refuses (a wrong token, a body it can't read), Wicket refusing calls while it restarts, the
 second question when an answer isn't the asked JSON, and the 10 minutes an answer is kept. When the answer to the first
-request is lost, a second one gets a second ticket today ([task
-35](../corpus/briefs/todo/35-a-call-sent-again-gets-its-first-ticket.md)).
+request is lost, the app sends it again with the same `Idempotency-Key` and gets its first ticket.
 
 Read from `8605eeb`.
 

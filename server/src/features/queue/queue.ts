@@ -68,6 +68,8 @@ interface Job {
   id: string;
   app: string;
   ticket: number;
+  /** The app's own name for this call, so a repeat of it finds this job. Kept in memory only. */
+  key: string | undefined;
   request: JobRequest | undefined;
   status: JobStatus;
   queuedAt: number;
@@ -113,14 +115,17 @@ export class Queue {
     this.onError = options.onError ?? (() => undefined);
   }
 
-  submit(app: string, request: JobRequest): JobView {
+  submit(app: string, request: JobRequest, key?: string): JobView {
     if (this.closed) throw new QueueClosedError();
     this.sweep();
+    const first = key === undefined ? undefined : this.sent(app, key);
+    if (first) return this.view(first);
     if (this.waiting.length >= this.maxWaiting) throw new QueueFullError(this.maxWaiting);
     const job: Job = {
       id: randomUUID(),
       app,
       ticket: this.nextTicket++,
+      key,
       request,
       status: "queued",
       queuedAt: this.now(),
@@ -213,6 +218,13 @@ export class Queue {
     for (const job of dropped) this.settle(job, "cancelled", CANCEL_REASONS.shutdown);
     if (this.running) this.settle(this.running, "cancelled", CANCEL_REASONS.shutdown);
     this.changed();
+  }
+
+  private sent(app: string, key: string): Job | undefined {
+    for (const job of this.jobs.values()) {
+      if (job.app === app && job.key === key) return job;
+    }
+    return undefined;
   }
 
   private nowServing(): number {

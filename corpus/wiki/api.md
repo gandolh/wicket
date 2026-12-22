@@ -97,6 +97,16 @@ token that names the app).
   whose answer is still the wrong shape after Wicket asked once more ends
   `failed` (`format_mismatch`). The retry costs a second cloud call; Wicket
   never asks a third time. A caller may keep its own checks on top.
+- **A call sent again gets its first ticket** (2026-12-22). `POST /v1/jobs`
+  takes an optional header, `Idempotency-Key`: 1 to 100 characters that the
+  app makes up for each call, such as a UUID (400 when empty or longer). When
+  no answer to a POST comes, post once more with the same key: a call Wicket
+  already has answers 202 with its job as it is now (waiting, running or
+  over, a cancelled one too), even when the line is full, and no new ticket is
+  made. The two bodies aren't compared, so never reuse a key for another call.
+  A key belongs to the app of the token, lives as long as its job (10 minutes
+  after the end, never past a restart) and stays in memory. Without the
+  header every POST is a new call.
 - **Answers are kept in memory for 10 minutes** after a job finishes, then the
   job is forgotten and `GET` answers 404. Nothing about the answer is
   written to disk.

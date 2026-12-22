@@ -67,6 +67,12 @@ export const jobViewSchema = z.object({
 });
 export type JobView = z.infer<typeof jobViewSchema>;
 
+/**
+ * The headers of `POST /v1/jobs`. An app that sends the same key again gets its
+ * first ticket. Loose, because a request carries other headers too.
+ */
+export const jobHeadersSchema = z.looseObject({ "idempotency-key": z.string().min(1).max(100).optional() });
+
 export const jobParamsSchema = z.object({ id: z.string().min(1).max(100) });
 
 /** The longest a `GET` long-polls, in seconds. A larger `wait` is held to this. */
