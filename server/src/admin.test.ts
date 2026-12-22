@@ -120,6 +120,7 @@ describe("the admin routes", () => {
       method: "POST",
       url: "/wicket-api/v1/queue/running/cancel",
       headers: { cookie, origin: ORIGIN },
+      payload: { id: first.id },
     });
     expect(res.json<ForceCloseResponse>()).toEqual({ closed: true });
     expect(calls[0]!.signal.aborted).toBe(true);
@@ -132,8 +133,29 @@ describe("the admin routes", () => {
 
   it("answer closed: false with nothing running", async () => {
     const cookie = await signIn();
-    const res = await app.inject({ method: "POST", url: "/wicket-api/v1/queue/running/cancel", headers: { cookie } });
+    const res = await app.inject({
+      method: "POST",
+      url: "/wicket-api/v1/queue/running/cancel",
+      headers: { cookie },
+      payload: { id: "no-such-job" },
+    });
     expect(res.json<ForceCloseResponse>()).toEqual({ closed: false });
+  });
+
+  it("refuse a force close that names no job, and close nothing", async () => {
+    const cookie = await signIn();
+    await submit();
+    for (const payload of [undefined, {}, { id: "" }, { id: "x", all: true }]) {
+      const res = await app.inject({
+        method: "POST",
+        url: "/wicket-api/v1/queue/running/cancel",
+        headers: { cookie },
+        payload,
+      });
+      expect(res.statusCode).toBe(400);
+      expect(res.json<ErrorBody>().code).toBe("invalid_request");
+    }
+    expect(calls[0]!.signal.aborted).toBe(false);
   });
 
   it("clear the waiting line, always", async () => {
@@ -153,13 +175,14 @@ describe("the admin routes", () => {
 
   it("refuse a write from another site", async () => {
     const cookie = await signIn();
-    await submit();
+    const { id } = await submit();
     for (const headers of [
       { cookie, origin: "https://elsewhere.example.com" },
       { cookie, "sec-fetch-site": "cross-site" },
       { cookie, origin: "null" },
     ]) {
-      const res = await app.inject({ method: "POST", url: "/wicket-api/v1/queue/running/cancel", headers });
+      const url = "/wicket-api/v1/queue/running/cancel";
+      const res = await app.inject({ method: "POST", url, headers, payload: { id } });
       expect(res.statusCode).toBe(403);
       expect(res.json<ErrorBody>().code).toBe("cross_site");
     }
@@ -174,8 +197,13 @@ describe("the admin routes", () => {
     await settle();
     calls[1]!.fail("the cloud model answered 429");
     await settle();
-    await submit();
-    await app.inject({ method: "POST", url: "/wicket-api/v1/queue/running/cancel", headers: { cookie } });
+    const { id } = await submit();
+    await app.inject({
+      method: "POST",
+      url: "/wicket-api/v1/queue/running/cancel",
+      headers: { cookie },
+      payload: { id },
+    });
     const res = await app.inject({ url: "/wicket-api/v1/records?limit=2", headers: { cookie } });
     const body = res.json<RecordsResponse>();
     expect(body.records).toHaveLength(2);

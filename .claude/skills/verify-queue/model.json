@@ -12,13 +12,14 @@
     "Queue.today.cfg": "holds",
     "Queue.today-page.cfg": "holds",
     "Queue.today-page-down.cfg": "holds",
-    "Queue.today-force-close.cfg": "ForceCloseEndsTheTicketItShows",
+    "Queue.today-force-close.cfg": "holds",
     "Queue.today-lost-answer.cfg": "OneTurnPerCall",
     "Queue.today-killed.cfg": "ATicketNumberIsUsedOnce",
     "Queue.fixed-force-close.cfg": "holds",
     "Queue.fixed-lost-answer.cfg": "holds",
     "Queue.fixed-killed.cfg": "holds",
     "Queue.fixed.cfg": "holds",
+    "Queue.closes-whatever-runs.cfg": "ForceCloseEndsTheTicketItShows",
     "Queue.slow-to-stop.cfg": "OneCallAtATime",
     "Queue.newest-first.cfg": "TicketsRunInOrder",
     "Queue.clear-drops.cfg": "NoTicketIsLeftBehind",
@@ -28,14 +29,14 @@
   },
   "confirmed": {
     "code": {
-      "server/src/features/queue/queue.ts": "ca9de75eff260c549885551b3f35b6c074359eb2",
+      "server/src/features/queue/queue.ts": "cb216e08629ea431d16ecc61e2173dd6d4fbb22b",
       "server/src/features/queue/runner.ts": "43342164c4819fc2e71d0eb5ec5069c011d44286",
-      "server/src/features/queue/routes.ts": "5858f4dcc646af0c83038e7fc04d4255c21b577c",
+      "server/src/features/queue/routes.ts": "d7513cedaecc9d04bd268aad9ca52701af514bbe",
       "server/src/features/jobs/routes.ts": "a0ed9a53cc66621b7908b46d9d9f241b8731d5d1",
       "server/src/features/records/store.ts": "f164e55c0a31467e9f367eafd1e3d38d03327ee6",
       "server/src/app.ts": "73b217c198d6a2eba0ee67a6ccd1c749be4a9d8a",
-      "web/src/api.ts": "6c4148022576224f33e2aeafc316f54ae27fa7a8"
+      "web/src/api.ts": "1d0c1c1b0ea46604c666f51a5392035e943c6231"
     },
-    "model": "eccd0f56db0d56a5b2344637c101e0b6a0ffbaa56364af82e391b9ec934388cc"
+    "model": "b360b5f66bdb0461f0fba281066ae977e15292ed1aa8c328844f26d9e51ca4e3"
   }
 }

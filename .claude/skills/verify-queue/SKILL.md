@@ -22,12 +22,12 @@ checks it in every order the steps can happen, and a test replays each broken pa
 
 ## What it found
 
-Six rules hold in the code of 2026-12-22: the first five and `AnOldTicketIsGone`. Three break:
+Six rules held in the code of 2026-12-22: the first five and `AnOldTicketIsGone`. Three broke, and two of them still do:
 
-- **`ForceCloseEndsTheTicketItShows`** (`Queue.today-force-close.cfg`). The dialog asks "Force close ticket 12?", ticket
-  12 ends by itself, ticket 13 starts, you confirm. The request names no ticket, so 13 is closed, and the page says
-  "Force closed ticket 12." ([task
-  34](../../../corpus/briefs/todo/34-force-close-ends-the-ticket-it-names.md)).
+- **`ForceCloseEndsTheTicketItShows`** (fixed; `Queue.closes-whatever-runs.cfg` still breaks it). The dialog asked
+  "Force close ticket 12?", ticket 12 ended by itself, ticket 13 started, you confirmed. The request named no ticket, so
+  13 was closed, and the page said "Force closed ticket 12." ([task
+  34](../../../corpus/briefs/done/34-force-close-ends-the-ticket-it-names.md)).
 - **`OneTurnPerCall`** (`Queue.today-lost-answer.cfg`). An app posts a call and the answer to the POST is lost. The app
   posts it again and gets a second ticket. The model works for both, and nobody reads the first answer ([task
   35](../../../corpus/briefs/todo/35-a-call-sent-again-gets-its-first-ticket.md)).

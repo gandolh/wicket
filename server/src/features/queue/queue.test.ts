@@ -131,13 +131,23 @@ describe("the queue", () => {
 
   it("force closes the running job, and does nothing when idle", async () => {
     const { queue, calls } = setup();
-    expect(queue.forceClose()).toBe(false);
+    expect(queue.forceClose("no-such-job")).toBe(false);
     const a = queue.submit("app", ask());
     const b = queue.submit("app", ask());
-    expect(queue.forceClose()).toBe(true);
+    expect(queue.forceClose(a.id)).toBe(true);
     expect(calls[0]!.signal.aborted).toBe(true);
     expect(queue.get(a.id, "app")).toMatchObject({ status: "cancelled", error: CANCEL_REASONS.forceClose });
     expect(queue.get(b.id, "app")!.status).toBe("running");
+  });
+
+  it("closes nothing for the id of a job that waits", () => {
+    const { queue, calls } = setup();
+    const a = queue.submit("app", ask());
+    const b = queue.submit("app", ask());
+    expect(queue.forceClose(b.id)).toBe(false);
+    expect(calls[0]!.signal.aborted).toBe(false);
+    expect(queue.get(a.id, "app")!.status).toBe("running");
+    expect(queue.get(b.id, "app")!.status).toBe("queued");
   });
 
   it("clears the waiting line and leaves the running job alone", () => {

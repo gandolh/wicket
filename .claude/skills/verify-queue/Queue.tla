@@ -15,7 +15,7 @@ CONSTANTS
   YouAreThere,     \* TRUE: somebody uses Force close and Clear queue
   \* One line for each choice: the code today, then the other way.
   Stops,       \* "in abort()"        | "later": when an aborted request is closed
-  Closes,      \* "whatever runs"     | "the ticket it names"
+  Closes,      \* "the ticket it names" | "whatever runs"
   Repeats,     \* "get a new ticket"  | "get their first ticket"
   Numbers,     \* "kept at the end"   | "kept when given"
   Takes,       \* "the oldest"        | "the newest"

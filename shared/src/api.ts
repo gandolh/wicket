@@ -126,7 +126,11 @@ export const queueResponseSchema = z.object({
 });
 export type QueueResponse = z.infer<typeof queueResponseSchema>;
 
-/** `POST /v1/queue/running/cancel`: false when nothing ran. */
+/** `POST /v1/queue/running/cancel`: the job to close, the one the page showed. */
+export const forceCloseRequestSchema = z.object({ id: z.string().min(1).max(100) }).strict();
+export type ForceCloseRequest = z.infer<typeof forceCloseRequestSchema>;
+
+/** Its answer: false when that job doesn't run. */
 export const forceCloseResponseSchema = z.object({ closed: z.boolean() });
 export type ForceCloseResponse = z.infer<typeof forceCloseResponseSchema>;
 

@@ -449,3 +449,7 @@ My-personal-skills read this repo for code whose steps can happen in more than o
 ## [2026-12-22] done | Task 33: a checked model of the queue, and charts of the main flows
 
 The [verify-queue skill](../.claude/skills/verify-queue/SKILL.md) models the queue, the apps, the page and a server that goes down. Six rules hold. Three break, each replayed on the real server and filed: Force close can end the wrong ticket (34), a call posted again after a lost answer runs twice (35), and a kill brings ticket numbers back (36). The suspicion that Force close puts two calls on the model didn't come true: `fetch` closes the connection inside `abort()`. `docs/user-flows.md` has the three flows, `vendor/house-style/` is 1.11.1, and `check:conventions` runs `check-models.mjs`. No product code changed and nothing needs a deploy. See [the brief](briefs/done/33-a-checked-model-of-the-queue.md).
+
+## [2026-12-22] done | Task 34: force close ends the ticket it names
+
+`POST /v1/queue/running/cancel` takes `{ id }`, and closes only that ticket. When it had already ended, the page says "Ticket 12 was already over." and the next ticket runs on. A page opened before the deploy sends no id, gets a 400 and says "That didn’t work" until it is reloaded. Owner step: `node cli.ts wicket all` from vps-deploy. See [the brief](briefs/done/34-force-close-ends-the-ticket-it-names.md).

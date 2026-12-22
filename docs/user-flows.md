@@ -60,8 +60,8 @@ stateDiagram-v2
   s6: Force closed ticket 12, nothing runs
   s7: Force closed ticket 12, ticket 13 runs
   s8: That didn’t work. Wicket may be down#59; try again.
-  s9: Force closed ticket 12, says the page, but it was ticket 13
-  s10: Nothing was running by then.
+  s9: Ticket 12 was already over, ticket 13 runs
+  s10: Ticket 12 was already over, nothing runs
   [*] --> s0
   s0 --> s1: you press Force close
   s0 --> s2: ticket 12 ends by itself, and nothing runs
@@ -79,19 +79,15 @@ stateDiagram-v2
   s8 --> s2: the page looks again, and nothing runs
   s8 --> s3: the page looks again, and ticket 13 runs
   s8 --> s0: the page looks again, and it still runs
-  classDef breaks fill:#ffecee,stroke:#e72e3b,stroke-width:2.5px,color:#cd2834
-  class s9 breaks
 ```
 
 The app of a closed ticket is told "force closed from the queue page". The connection to the model is closed before the
-next ticket starts.
-
-The red state needs ticket 12 to end by itself in the two seconds before the page notices, or while your request is on
-its way ([task 34](../corpus/briefs/todo/34-force-close-ends-the-ticket-it-names.md)).
+next ticket starts. Your request names the ticket of the dialog, so a ticket that ended by itself leaves the next one
+running.
 
 Left out: signing in, "Dismiss" on the message, a second person on the page, and the button's "Working…".
 
-Read from `8605eeb`.
+Read from `8605eeb`, corrected when the request got the ticket's id.
 
 ## Clear the queue
 

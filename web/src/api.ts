@@ -4,6 +4,7 @@ import {
   queueResponseSchema,
   recordsResponseSchema,
   type ClearResponse,
+  type ForceCloseRequest,
   type ForceCloseResponse,
   type QueueResponse,
   type RecordsResponse,
@@ -28,8 +29,10 @@ async function request<T>(
   path: string,
   parse: (value: unknown) => T,
   signal?: AbortSignal,
+  body?: object,
 ): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, { method, headers: { accept: "application/json" }, signal });
+  const headers = { accept: "application/json", ...(body && { "content-type": "application/json" }) };
+  const res = await fetch(`${API_BASE}${path}`, { method, headers, body: body && JSON.stringify(body), signal });
   if (res.status === 401) {
     for (const listener of unauthorizedListeners) listener();
     throw new Unauthorized(`${path} needs a session`);
@@ -46,8 +49,10 @@ export function fetchRecords(signal?: AbortSignal): Promise<RecordsResponse> {
   return request("GET", "/v1/records?limit=50", (v) => recordsResponseSchema.parse(v), signal);
 }
 
-export function forceClose(): Promise<ForceCloseResponse> {
-  return request("POST", "/v1/queue/running/cancel", (v) => forceCloseResponseSchema.parse(v));
+export function forceClose(id: string): Promise<ForceCloseResponse> {
+  const body: ForceCloseRequest = { id };
+  const parse = (v: unknown) => forceCloseResponseSchema.parse(v);
+  return request("POST", "/v1/queue/running/cancel", parse, undefined, body);
 }
 
 export function clearQueue(): Promise<ClearResponse> {

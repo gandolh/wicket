@@ -116,8 +116,9 @@ token that names the app).
   running call (id, app, ticket, model, when it started) and
   the waiting tickets (id, app, ticket, when each joined). Times are epoch
   milliseconds. No message text.
-- `POST /v1/queue/running/cancel`: force close. 200 with `{ closed: true }`,
-  or `{ closed: false }` when nothing runs.
+- `POST /v1/queue/running/cancel`: force close the ticket the body names, a
+  strict JSON `{ id }` (400 without it). 200 with `{ closed: true }`, or
+  `{ closed: false }` when that ticket doesn't run.
 - `POST /v1/queue/clear`: 200 with `{ cleared: <how many> }`.
 - `GET /v1/records?limit=N` (default 50, at most 200): an addition for the
   page, session only: the newest records, and per app for the last 24 hours

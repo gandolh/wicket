@@ -110,7 +110,7 @@ describe("force close on a call that ends in the same moment", () => {
     expect(await wicket.status(first.id)).toBe("done");
   });
 
-  it.fails("leaves the next ticket, which the dialog didn't name, running", async () => {
+  it("leaves the next ticket, which the dialog didn't name, running", async () => {
     const { wicket, second } = await pressTooLate();
     expect(await wicket.status(second.id)).toBe("running");
   });
@@ -186,11 +186,11 @@ describe("force close with the real runner", () => {
       });
       const run = createRunner({ cloud: { url: cloud.url, model: "gpt-oss:120b", apiKey: "k", timeoutMs: 20_000 } });
       const queue = new Queue({ run, record: () => undefined });
-      queue.submit("app", ask("first"));
+      const { id } = queue.submit("app", ask("first"));
       queue.submit("app", ask("second"));
       await cloud.reached;
 
-      expect(queue.forceClose()).toBe(true);
+      expect(queue.forceClose(id)).toBe(true);
       await second;
       expect(openAtArrival).toEqual([1, 1]);
     },

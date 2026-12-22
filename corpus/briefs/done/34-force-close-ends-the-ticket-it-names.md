@@ -6,7 +6,7 @@
 
 **Before you start:** run `brief-board guide`.
 
-Filed 2026-12-22 by [task 33](../done/33-a-checked-model-of-the-queue.md), which checked the queue in every order of its
+Filed 2026-12-22 by [task 33](33-a-checked-model-of-the-queue.md), which checked the queue in every order of its
 steps and replayed what broke.
 
 ## Context
@@ -65,3 +65,7 @@ All settled. None is open.
 ## Owner steps
 
 - After: `node cli.ts wicket all` from vps-deploy.
+
+## Outcome (2026-12-22)
+
+Built as written; the commit's subject ends in `(brief 34)`. The route takes a strict `{ id }`, `Queue.forceClose(id)` closes only that job, and the page says "Ticket 12 was already over." when nothing was closed. The replay passes without `.fails`, a queue test covers the id of a waiting job, and a route test covers the 400s. The model's `today` configs hold the fixed value, and `Queue.closes-whatever-runs.cfg` keeps the old one. A page left open across the deploy gets the 400 and shows "That didn’t work" until a reload.

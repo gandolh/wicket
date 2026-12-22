@@ -1,6 +1,6 @@
 # Task 35: a call that is sent again gets its first ticket
 
-**Depends on:** none. [Task 34](34-force-close-ends-the-ticket-it-names.md) goes first: it costs more.
+**Depends on:** none. [Task 34](../done/34-force-close-ends-the-ticket-it-names.md) goes first: it costs more.
 
 **Builder:** Sonnet: one optional header and one lookup.
 

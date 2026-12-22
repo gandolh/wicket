@@ -1,5 +1,11 @@
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
-import { clearResponseSchema, errorBodySchema, forceCloseResponseSchema, queueResponseSchema } from "@wicket/shared";
+import {
+  clearResponseSchema,
+  errorBodySchema,
+  forceCloseRequestSchema,
+  forceCloseResponseSchema,
+  queueResponseSchema,
+} from "@wicket/shared";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { sameOrigin } from "../../../vendor/ward/ward-auth.js";
 import { fail } from "../../plugins/errors.js";
@@ -23,10 +29,13 @@ export const queueRoutes: FastifyPluginAsyncZod<QueueRoutesOptions> = async (app
     ...queue.snapshot(),
   }));
 
-  const cancelSchema = { response: { 200: forceCloseResponseSchema, 403: errorBodySchema } };
+  const cancelSchema = {
+    body: forceCloseRequestSchema,
+    response: { 200: forceCloseResponseSchema, 400: errorBodySchema, 403: errorBodySchema },
+  };
   app.post("/v1/queue/running/cancel", { schema: cancelSchema }, async (request, reply) => {
     if (crossSite(request, reply)) return reply;
-    const closed = queue.forceClose();
+    const closed = queue.forceClose(request.body.id);
     if (closed) request.log.info("force closed the running job from the queue page");
     return { closed };
   });

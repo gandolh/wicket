@@ -173,9 +173,10 @@ export class Queue {
     return this.view(job);
   }
 
-  forceClose(): boolean {
+  /** Only the named job, so a call that started after the page last looked is left alone. */
+  forceClose(id: string): boolean {
     const job = this.running;
-    if (!job) return false;
+    if (!job || job.id !== id) return false;
     this.end(job, "cancelled", CANCEL_REASONS.forceClose);
     return true;
   }

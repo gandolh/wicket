@@ -422,7 +422,7 @@ describe("in the queue", () => {
     const { queue, records } = queueWith(cloudAt(cloud.url, 10_000));
     const job = queue.submit("app", ask);
     await cloud.reached;
-    expect(queue.forceClose()).toBe(true);
+    expect(queue.forceClose(job.id)).toBe(true);
     await cloud.hungUp;
     expect(queue.get(job.id, "app")).toMatchObject({ status: "cancelled" });
     expect(records[0]).toMatchObject({ outcome: "cancelled", model: "gpt-oss:120b" });

@@ -104,8 +104,9 @@ changes, and the skill says what to do then.
 
 - **Holds:** one request open at a time, tickets in order, each ticket ends once, an app that keeps asking is told how
   its ticket ended, and an old ticket is a 404 after a restart. No method of `Queue` awaits, and that is why.
-- **Broken, each with a brief:** Force close can end the ticket after the one its dialog named
-  ([34](../briefs/todo/34-force-close-ends-the-ticket-it-names.md)); a call posted again after a lost answer runs twice
+- **Force close ends the ticket its dialog named, or none.** Its request carries the ticket's id (since brief
+  [34](../briefs/done/34-force-close-ends-the-ticket-it-names.md)).
+- **Broken, each with a brief:** a call posted again after a lost answer runs twice
   ([35](../briefs/todo/35-a-call-sent-again-gets-its-first-ticket.md)); after a kill, not after a restart, ticket numbers
   come back ([36](../briefs/todo/36-a-ticket-number-survives-a-kill.md)).
 - **Force close doesn't put two calls on the model.** The next call starts in the same step, but `fetch` closes the

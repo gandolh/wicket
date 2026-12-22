@@ -146,8 +146,10 @@ export function QueuePage() {
                         confirmLabel="Force close"
                         run={() =>
                           act(async () => {
-                            const { closed } = await forceClose();
-                            return closed ? `Force closed ticket ${running.ticket}.` : "Nothing was running by then.";
+                            const { closed } = await forceClose(running.id);
+                            return closed
+                              ? `Force closed ticket ${running.ticket}.`
+                              : `Ticket ${running.ticket} was already over.`;
                           })
                         }
                       />
