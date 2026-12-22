@@ -53,6 +53,7 @@ function fromRow(row: Row): StoredRecord {
 export class Records {
   private readonly insert;
   private readonly maxTicketStmt;
+  private readonly keepTicketStmt;
   private readonly recentStmt;
   private readonly countsStmt;
 
@@ -61,7 +62,13 @@ export class Records {
       `INSERT INTO records (app, ticket, model, calls, outcome, queued_at, started_at, finished_at, wait_ms, run_ms)
        VALUES (@app, @ticket, @model, @calls, @outcome, @queuedAt, @startedAt, @finishedAt, @waitMs, @runMs)`,
     );
-    this.maxTicketStmt = db.prepare("SELECT COALESCE(MAX(ticket), 0) AS max FROM records");
+    this.maxTicketStmt = db.prepare(
+      "SELECT COALESCE(MAX(ticket), 0) AS max FROM (SELECT ticket FROM records UNION ALL SELECT ticket FROM last_ticket)",
+    );
+    this.keepTicketStmt = db.prepare(
+      `INSERT INTO last_ticket (one, ticket) VALUES (1, ?)
+       ON CONFLICT (one) DO UPDATE SET ticket = excluded.ticket`,
+    );
     this.recentStmt = db.prepare("SELECT * FROM records ORDER BY finished_at DESC, id DESC LIMIT ?");
     this.countsStmt = db.prepare(
       `SELECT app,
@@ -80,6 +87,11 @@ export class Records {
     this.insert.run(record);
   }
 
+  keepTicket(ticket: number): void {
+    this.keepTicketStmt.run(ticket);
+  }
+
+  /** The highest number given out, whether or not its ticket ever ended. */
   maxTicket(): number {
     return (this.maxTicketStmt.get() as { max: number }).max;
   }

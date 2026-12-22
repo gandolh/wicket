@@ -15,8 +15,8 @@ import { Queue } from "./queue.js";
 import { createRunner } from "./runner.js";
 
 /*
- * The paths that TLC finds in .claude/skills/verify-queue, step by step on the real code. A rule marked `it.fails` is
- * broken today: when it turns red, the bug is gone, and the skill says what to do next.
+ * The paths that TLC found in .claude/skills/verify-queue, step by step on the real code. A rule that breaks again, or
+ * a new one, is marked `it.fails` until it is fixed, and the skill says what to do then.
  */
 
 const TOKEN = "b".repeat(64);
@@ -157,7 +157,7 @@ describe("a server that is killed while two tickets are out", () => {
     for (const { id } of old) expect((await after.get(id)).statusCode).toBe(404);
   });
 
-  it.fails("doesn't give out a ticket number again", async () => {
+  it("doesn't give out a ticket number again", async () => {
     const { old, next } = await killAndStart();
     expect(old.map(({ ticket }) => ticket)).not.toContain(next.ticket);
   });

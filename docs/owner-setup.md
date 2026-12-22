@@ -314,6 +314,14 @@ It prints a verdict (`honoured`, `ignored` or `refused`), the HTTP status, the a
 whether the answer parses as JSON and matches the schema. It never prints the key. Paste the output on the board
 ticket; the result goes into [providers.md](../corpus/wiki/providers.md).
 
+## 12. Ticket numbers survive a kill
+
+Since 2026-12-22 the last number given out is written down with its ticket (a `last_ticket` table). Ship it from the
+vps-deploy checkout with `node cli.ts wicket server`.
+
+This deploy moves the database to schema 4, and an older image refuses to start on it. To be able to go back, stop the
+container and copy `wicket.sqlite` from `/srv/wicket-api/data` before you deploy.
+
 ## Local development
 
 Running Wicket on your own machine, "Sign in with Ward" against a local Ward

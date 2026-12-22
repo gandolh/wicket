@@ -37,6 +37,8 @@ export interface QueueOptions {
   run: Runner;
   record: (record: JobRecord) => void;
   firstTicket?: number;
+  /** Writes a number down before its job joins the line. When it throws, the number isn't given out. */
+  keepTicket?: (ticket: number) => void;
   maxWaiting?: number;
   keepFinishedMs?: number;
   now?: () => number;
@@ -100,6 +102,7 @@ export class Queue {
   private readonly listeners = new Set<() => void>();
   private readonly run: Runner;
   private readonly record: (record: JobRecord) => void;
+  private readonly keepTicket: (ticket: number) => void;
   private readonly maxWaiting: number;
   private readonly keepFinishedMs: number;
   private readonly now: () => number;
@@ -108,6 +111,7 @@ export class Queue {
   constructor(options: QueueOptions) {
     this.run = options.run;
     this.record = options.record;
+    this.keepTicket = options.keepTicket ?? (() => undefined);
     this.nextTicket = Math.max(1, options.firstTicket ?? 1);
     this.maxWaiting = options.maxWaiting ?? DEFAULT_MAX_WAITING;
     this.keepFinishedMs = options.keepFinishedMs ?? DEFAULT_KEEP_FINISHED_MS;
@@ -121,6 +125,7 @@ export class Queue {
     const first = key === undefined ? undefined : this.sent(app, key);
     if (first) return this.view(first);
     if (this.waiting.length >= this.maxWaiting) throw new QueueFullError(this.maxWaiting);
+    this.keepTicket(this.nextTicket);
     const job: Job = {
       id: randomUUID(),
       app,

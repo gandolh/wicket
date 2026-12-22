@@ -140,7 +140,7 @@ Built in the commits ending in "(brief 33)". No product code changed.
 - **Suspicion 2 happens:** [task 35](35-a-call-sent-again-gets-its-first-ticket.md).
 - **Two that nobody suspected:** Force close can end the ticket after the one its dialog named ([task
   34](34-force-close-ends-the-ticket-it-names.md)), and after a kill the ticket numbers are given out again
-  ([task 36](../todo/36-a-ticket-number-survives-a-kill.md)).
+  ([task 36](36-a-ticket-number-survives-a-kill.md)).
 - **Each fix** holds in the model alone and with the other two, and turned its replay green on a copy of the code.
 - **The skill was tried on two scratch breaks** in that copy: a request that ignores its abort, and a `clear()` that ends
   nothing. It caught both. With one line changed in `runner.ts`, `check-models.mjs` failed.

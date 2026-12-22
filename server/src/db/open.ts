@@ -28,6 +28,12 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE records ADD COLUMN calls INTEGER NOT NULL DEFAULT 0;
   UPDATE records SET calls = 1 WHERE model IS NOT NULL;
   `,
+  `
+  CREATE TABLE last_ticket (
+    one INTEGER PRIMARY KEY CHECK (one = 1),
+    ticket INTEGER NOT NULL
+  );
+  `,
 ];
 
 function migrate(db: Db): void {
@@ -48,6 +54,8 @@ export function openDatabase(path: string): Db {
   if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
   const db = new Database(path);
   db.pragma("journal_mode = WAL");
+  // A ticket number that was given out must still be there after a power cut, not only after a kill.
+  db.pragma("synchronous = FULL");
   db.pragma("foreign_keys = ON");
   migrate(db);
   return db;

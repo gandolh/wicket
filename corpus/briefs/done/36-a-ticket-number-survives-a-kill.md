@@ -62,3 +62,7 @@ All settled. None is open.
 
 - After: `node cli.ts wicket server` from vps-deploy. The database moves to schema 4, and the server before this one
   refuses to open it. Copy the database file first if you want to be able to go back.
+
+## Outcome (2026-12-22)
+
+Built as written; the commit's subject ends in `(brief 36)`. A fourth migration adds `last_ticket`, `Queue.submit` writes the number through the `keepTicket` option before anything changes, and `Records.maxTicket()` reads the higher of that row and the records. One addition: `openDatabase` sets `synchronous = FULL`, because SQLite's default in WAL mode can lose the last commits at a power cut. The replay passes without `.fails`. The model's `today` configs hold the fixed value, and `Queue.numbers-kept-at-the-end.cfg` keeps the old one.

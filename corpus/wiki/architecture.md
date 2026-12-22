@@ -108,8 +108,8 @@ changes, and the skill says what to do then.
   [34](../briefs/done/34-force-close-ends-the-ticket-it-names.md)).
 - **A call sent again under its `Idempotency-Key` takes one turn** (since brief
   [35](../briefs/done/35-a-call-sent-again-gets-its-first-ticket.md)). Without the header it takes two.
-- **Broken, with a brief:** after a kill, not after a restart, ticket numbers
-  come back ([36](../briefs/todo/36-a-ticket-number-survives-a-kill.md)).
+- **A ticket number is given out once, a kill included.** It is written down before its job joins the line (since brief
+  [36](../briefs/done/36-a-ticket-number-survives-a-kill.md)).
 - **Force close doesn't put two calls on the model.** The next call starts in the same step, but `fetch` closes the
   connection inside `abort()`. In 30 of 30 runs against a server on the same machine the first connection was gone when
   the second call arrived. What Ollama Cloud does after a connection closes was not looked at. The queue itself doesn't

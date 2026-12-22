@@ -5,6 +5,8 @@ import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildApp } from "../../app.js";
 import { loadConfig } from "../../config.js";
+import { openDatabase } from "../../db/open.js";
+import { Records } from "../records/index.js";
 import { AppTokens } from "../../plugins/app-tokens/tokens.js";
 import { settle, stubRunner, type StubCall } from "../../testing/stub-runner.js";
 
@@ -15,7 +17,7 @@ let app: FastifyInstance;
 let calls: StubCall[];
 let logged: string;
 
-async function start(): Promise<void> {
+async function start(options: { records?: Records } = {}): Promise<void> {
   const stub = stubRunner();
   calls = stub.calls;
   logged = "";
@@ -27,7 +29,7 @@ async function start(): Promise<void> {
   });
   app = await buildApp(
     { ...loadConfig({}), dbPath: ":memory:", appTokens: AppTokens.parse(`just-a-bot=${BOT_TOKEN}`) },
-    { run: stub.run, server: { logger: { level: "trace", stream } } },
+    { run: stub.run, server: { logger: { level: "trace", stream } }, ...options },
   );
 }
 
@@ -107,6 +109,29 @@ describe("the Idempotency-Key header", () => {
       expect(res.json<ErrorBody>().message).toMatch(/^idempotency-key: /);
     }
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe("a ticket number that can't be written", () => {
+  it("fails the POST with the contract's 500, and nothing joins the line", async () => {
+    const db = openDatabase(":memory:");
+    await start({ records: new Records(db) });
+    db.pragma("query_only = ON");
+    const post = () =>
+      app.inject({
+        method: "POST",
+        url: "/v1/jobs",
+        headers: BOT,
+        payload: { messages: [{ role: "user", content: "hello" }] },
+      });
+    const refused = await post();
+    expect(refused.statusCode).toBe(500);
+    expect(refused.json<ErrorBody>()).toEqual({ code: "internal", message: "Wicket hit an error; see its log" });
+    expect(calls).toHaveLength(0);
+    db.pragma("query_only = OFF");
+    expect((await post()).json<JobView>()).toMatchObject({ ticket: 1, status: "running" });
+    await app.close();
+    db.close();
   });
 });
 

@@ -222,6 +222,23 @@ describe("the queue", () => {
     expect(queue.submit("app", ask(), "key-1")).toMatchObject({ ticket: 2, status: "running" });
   });
 
+  it("leaves no ticket behind when the number can't be written, and gives it out next time", () => {
+    const stub = stubRunner();
+    let full = true;
+    const queue = new Queue({
+      run: stub.run,
+      record: () => undefined,
+      keepTicket: () => {
+        if (full) throw new Error("the disk is full");
+      },
+    });
+    expect(() => queue.submit("app", ask(), "key-1")).toThrow("the disk is full");
+    expect(queue.snapshot()).toEqual({ nowServing: 0, running: null, waiting: [] });
+    expect(stub.calls).toHaveLength(0);
+    full = false;
+    expect(queue.submit("app", ask(), "key-1")).toMatchObject({ ticket: 1, status: "running" });
+  });
+
   it("records wait and run times, and the outcome", async () => {
     const { queue, calls, records, tick } = setup();
     queue.submit("just-a-bot", ask());

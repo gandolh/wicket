@@ -22,7 +22,7 @@ checks it in every order the steps can happen, and a test replays each broken pa
 
 ## What it found
 
-Six rules held in the code of 2026-12-22: the first five and `AnOldTicketIsGone`. Three broke, and one of them still does:
+Six rules held in the code of 2026-12-22: the first five and `AnOldTicketIsGone`. Three broke, and all three are fixed:
 
 - **`ForceCloseEndsTheTicketItShows`** (fixed; `Queue.closes-whatever-runs.cfg` still breaks it). The dialog asked
   "Force close ticket 12?", ticket 12 ended by itself, ticket 13 started, you confirmed. The request named no ticket, so
@@ -32,9 +32,9 @@ Six rules held in the code of 2026-12-22: the first five and `AnOldTicketIsGone`
   breaks it). An app posted a call and the answer to the POST was lost. The app posted it again and got a second ticket.
   The model worked for both, and nobody read the first answer ([task
   35](../../../corpus/briefs/done/35-a-call-sent-again-gets-its-first-ticket.md)).
-- **`ATicketNumberIsUsedOnce`** (`Queue.today-killed.cfg`). Tickets 1 and 2 are out when the server is killed. A number
-  is written down only when its ticket ends, so the next one is 1 again ([task
-  36](../../../corpus/briefs/todo/36-a-ticket-number-survives-a-kill.md)).
+- **`ATicketNumberIsUsedOnce`** (fixed; `Queue.numbers-kept-at-the-end.cfg` still breaks it). Tickets 1 and 2 were out
+  when the server was killed. A number was written down only when its ticket ended, so the next one was 1 again ([task
+  36](../../../corpus/briefs/done/36-a-ticket-number-survives-a-kill.md)).
 
 Each fix holds alone and with the other two, with every other rule (`Queue.fixed*.cfg`).
 
@@ -85,6 +85,6 @@ calls Ollama Cloud.
   `runner.ts`.
 - **An app that leaves without a `DELETE`** still gets its turn. That is one call of at most 120 seconds, and no rule
   forbids it.
-- **Left out:** the 10 minutes an answer is kept (an app that asks less often than that hears "gone"), a full line, the
-  second question after an answer in the wrong format, how long a `?wait` lasts, who may see which ticket, a record that
-  can't be written, and the dialog in `web/src/QueuePage.tsx` (a change there doesn't ask for another look).
+- **Left out:** the 10 minutes an answer is kept (an app that asks less often than that hears "gone"), a full line, a number or a
+  record that can't be written, the second question after an answer in the wrong format, how long a `?wait` lasts, who
+  may see which ticket, and the dialog in `web/src/QueuePage.tsx` (a change there doesn't ask for another look).

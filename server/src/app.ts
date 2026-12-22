@@ -66,6 +66,7 @@ export async function buildApp(config: Config, options: BuildAppOptions = {}): P
       records.add(record);
     },
     firstTicket: records.maxTicket() + 1,
+    keepTicket: (ticket) => records.keepTicket(ticket),
     maxWaiting: options.maxWaiting,
     keepFinishedMs: options.keepFinishedMs,
     now,

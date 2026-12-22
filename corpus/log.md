@@ -457,3 +457,7 @@ The [verify-queue skill](../.claude/skills/verify-queue/SKILL.md) models the que
 ## [2026-12-22] done | Task 35: a call sent again gets its first ticket
 
 `POST /v1/jobs` takes an optional `Idempotency-Key`; an app that posts again after a lost answer gets the ticket it has, and the model works once. The key is per app, in memory, gone with its job. Owner step: `node cli.ts wicket server` from vps-deploy, then a brief in just-a-bot so its client sends the header. See [the brief](briefs/done/35-a-call-sent-again-gets-its-first-ticket.md).
+
+## [2026-12-22] done | Task 36: a ticket number survives a kill
+
+The last number given out is written to a one-row `last_ticket` table before its job joins the line, and a start counts on from the higher of it and the records. A write that fails is a 500 with no ticket. The database moves to schema 4, and an older server refuses it. Owner step: copy the database file, then `node cli.ts wicket server` from vps-deploy. See [the brief](briefs/done/36-a-ticket-number-survives-a-kill.md).

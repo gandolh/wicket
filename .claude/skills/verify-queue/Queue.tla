@@ -17,7 +17,7 @@ CONSTANTS
   Stops,       \* "in abort()"        | "later": when an aborted request is closed
   Closes,      \* "the ticket it names" | "whatever runs"
   Repeats,     \* "get their first ticket" | "get a new ticket"
-  Numbers,     \* "kept at the end"   | "kept when given"
+  Numbers,     \* "kept when given"   | "kept at the end"
   Takes,       \* "the oldest"        | "the newest"
   Clears,      \* "ends them"         | "drops them"
   LateAnswers, \* "are ignored"       | "are taken"
