@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import fp from "fastify-plugin";
-import { isUnder, pathOf } from "../../lib/paths.js";
+import { guardedPath, isUnder } from "../../lib/paths.js";
 import { fail } from "../errors.js";
 import type { AppTokens } from "./tokens.js";
 
@@ -18,7 +18,7 @@ const UNAUTHORIZED_TOKEN = "send your app's token as Authorization: Bearer <toke
 
 const appTokensGuard: FastifyPluginAsync<AppTokensOptions> = async (app, { appTokens }) => {
   app.addHook("onRequest", async (request, reply) => {
-    if (!isUnder(pathOf(request.url), "/v1/jobs")) return;
+    if (!isUnder(guardedPath(request.url, request.routeOptions.url), "/v1/jobs")) return;
     const name = appTokens.appFor(request.headers.authorization);
     if (name === undefined) return fail(reply, 401, { code: "unauthorized", message: UNAUTHORIZED_TOKEN });
     request.wicketApp = name;

@@ -441,3 +441,7 @@ From 8.3.5. GHSA-p4f5-76q4-ffq7 (critical): a dev server reachable from the netw
 ## [2026-12-22] todo | Task 33 filed: a checked model of the queue, and charts of the main flows
 
 My-personal-skills read this repo for code whose steps can happen in more than one order. What qualifies: the queue. The reading left two suspicions, none run yet. The brief also asks for `docs/user-flows.md` and takes house-style 1.11.0. See [the brief](briefs/todo/33-a-checked-model-of-the-queue.md).
+
+## [2026-12-22] maintenance | The guards read the matched route
+
+`guardedPath` in `server/src/lib/paths.ts` answers with the route the server matched when that route is under `/v1` or `/auth`, and with the request's own path otherwise. The session guard, the app-token guard and the 401 in the API's shape all ask it, so the two guards agree on every path. 235 tests, up from 230. Owner step: `node cli.ts wicket all` from vps-deploy; `all` because the page of 2026-12-21 waits for a deploy too.
