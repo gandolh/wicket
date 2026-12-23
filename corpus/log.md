@@ -461,3 +461,12 @@ The [verify-queue skill](../.claude/skills/verify-queue/SKILL.md) models the que
 ## [2026-12-22] done | Task 36: a ticket number survives a kill
 
 The last number given out is written to a one-row `last_ticket` table before its job joins the line, and a start counts on from the higher of it and the records. A write that fails is a 500 with no ticket. The database moves to schema 4, and an older server refuses it. Owner step: copy the database file, then `node cli.ts wicket server` from vps-deploy. See [the brief](briefs/done/36-a-ticket-number-survives-a-kill.md).
+
+## [2026-12-23] todo | Task 37 filed: the third improvements sweep
+
+This repo was read and run on made-up data, and each finding was checked again in the code before it became a brief.
+Nothing was built.
+
+- [Task 37](briefs/todo/37-the-queue-page-goes-on-when-an-answer-is-slow-or-never-comes.md), The queue page goes on
+  when an answer is slow or never comes: the queue page no longer freezes behind a slow answer, and it says so when no
+  answer comes.
