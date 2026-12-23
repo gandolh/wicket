@@ -470,3 +470,11 @@ Nothing was built.
 - [Task 37](briefs/todo/37-the-queue-page-goes-on-when-an-answer-is-slow-or-never-comes.md), The queue page goes on
   when an answer is slow or never comes: the queue page no longer freezes behind a slow answer, and it says so when no
   answer comes.
+
+## [2026-12-23] todo | Task 38 filed: the third improvements sweep
+
+This one is the owner's answer of 2026-12-23 to the sweep's question: yes, one fixed word for a failed call. The code
+it names was read again before filing. Nothing was built.
+
+- [Task 38](briefs/blocked/38-a-failed-call-says-why-in-one-word.md), waits for its drawing, A failed call says why,
+  in one fixed word: a failed call keeps one word from a fixed list that says why, and Recent calls shows it.
