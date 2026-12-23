@@ -476,5 +476,13 @@ Nothing was built.
 This one is the owner's answer of 2026-12-23 to the sweep's question: yes, one fixed word for a failed call. The code
 it names was read again before filing. Nothing was built.
 
-- [Task 38](briefs/blocked/38-a-failed-call-says-why-in-one-word.md), waits for its drawing, A failed call says why,
+- [Task 38](briefs/todo/38-a-failed-call-says-why-in-one-word.md), waits for its drawing, A failed call says why,
   in one fixed word: a failed call keeps one word from a fixed list that says why, and Recent calls shows it.
+
+## [2026-12-23] unblocked | Task 38: the drawing is approved
+
+The owner saw Recent calls today and as proposed on the design board and approved it as drawn: the word stands beside
+"Failed", not in a column of its own. The pictures and their README are in
+`design/38-a-failed-call-says-why-in-one-word/`. The words in the pictures were placed by hand, so the task's table
+decides which word a failure gets. [Task 38](briefs/todo/38-a-failed-call-says-why-in-one-word.md) moved from
+`blocked/` to `todo/` and names the drawing.

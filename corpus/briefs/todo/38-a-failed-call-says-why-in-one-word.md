@@ -1,6 +1,7 @@
 # Task 38: A failed call says why, in one fixed word
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** design/38-a-failed-call-says-why-in-one-word/, approved 2026-12-23. Where a number here and the drawing
+differ, the drawing wins.
 
 **Depends on:** none. Task 37 changes how the page asks for its data, and this one changes what a row shows. They
 share no file.
@@ -28,8 +29,9 @@ The decision "Records hold counts and timings, never text" (`corpus/wiki/decisio
 word from a fixed list is a name, like the outcome. The cloud's own error text can quote a prompt, and it is never
 kept.
 
-**To draw:** Recent calls with failed rows that show different words, one OK row, one cancelled row and one failed row
-from before this task, at 1280 and at 390.
+**Drawn:** Recent calls with three failed rows that show different words, at 1280 and at 390. The owner approved the
+word beside "Failed", not in a column of its own. The words in the pictures were placed by hand and don't match what
+failed: the table below decides which word a failure gets.
 
 ## Decisions
 
