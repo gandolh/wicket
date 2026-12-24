@@ -20,15 +20,17 @@ export function usePolling<T>(load: (signal: AbortSignal) => Promise<T>, everyMs
       clearTimeout(timer);
       if (document.hidden) return;
       controller?.abort();
-      controller = new AbortController();
+      const mine = new AbortController();
+      controller = mine;
       try {
-        const data = await load(controller.signal);
+        const data = await load(mine.signal);
         if (!stopped) setState({ data, fetchedAt: new Date(), failing: false });
       } catch (err) {
         const name = (err as Error).name;
         if (!stopped && name !== "AbortError" && name !== "Unauthorized") setState((s) => ({ ...s, failing: true }));
       }
-      if (!stopped && !document.hidden) timer = setTimeout(() => void tick(), everyMs);
+      const newest = mine === controller;
+      if (newest && !stopped && !document.hidden) timer = setTimeout(() => void tick(), everyMs);
     };
     tickRef.current = () => void tick();
 

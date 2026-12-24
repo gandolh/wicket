@@ -37,7 +37,7 @@
       "server/src/features/jobs/routes.ts": "863c001117cb531ee505d47ceb0a01ed6dacd9c8",
       "server/src/features/records/store.ts": "184bdc1d88a7fe546582977142b8df028d075ad9",
       "server/src/app.ts": "efbceb116f4e6f85e1ae776294f9f9c83d1e6461",
-      "web/src/api.ts": "1d0c1c1b0ea46604c666f51a5392035e943c6231"
+      "web/src/api.ts": "e48828bd7c4ee7882b0b35559cb0fefb6e5bca8d"
     },
     "model": "06272fa3d4c0133b0a8a8f0c04c1dc486ab584c17b9a8b9a4d64684e25f7125a"
   }

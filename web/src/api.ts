@@ -11,6 +11,8 @@ import {
 } from "@wicket/shared";
 import { API_BASE } from "./base";
 
+const TIME_LIMIT_MS = 10_000;
+
 class Unauthorized extends Error {
   override readonly name = "Unauthorized";
 }
@@ -32,7 +34,13 @@ async function request<T>(
   body?: object,
 ): Promise<T> {
   const headers = { accept: "application/json", ...(body && { "content-type": "application/json" }) };
-  const res = await fetch(`${API_BASE}${path}`, { method, headers, body: body && JSON.stringify(body), signal });
+  const limit = AbortSignal.timeout(TIME_LIMIT_MS);
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers,
+    body: body && JSON.stringify(body),
+    signal: signal ? AbortSignal.any([signal, limit]) : limit,
+  });
   if (res.status === 401) {
     for (const listener of unauthorizedListeners) listener();
     throw new Unauthorized(`${path} needs a session`);

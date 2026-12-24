@@ -74,3 +74,22 @@ All settled. None is open.
 - With the API hanging, the banner shows after about 10 seconds, and a confirmed Force close closes its dialog with
   the message.
 - `npm run check` exits 0. Deploy step: the web build only, the owner's.
+
+## Outcome (2026-12-24)
+
+Built as written; the commit's subject ends in `(brief 37)`. `usePolling` lets only the newest poll set the next timer,
+and `request` in `web/src/api.ts` gives every request 10 seconds. The tests move their own clock, so none waits out the
+limit.
+
+Walked in Chromium on the built page, with a stand-in between the page and the server that held answers back:
+
+| The API | What the page did |
+|---|---|
+| answers after 2.5 s, and the tab comes back in the middle of a poll | "Updated" moved on 3 times in 14 s, with 5 polls and no banner |
+| stops answering | the banner showed after 10.9 s |
+| doesn't answer a confirmed Force close | the dialog closed after 10.4 s, with "That didn’t work. Wicket may be down; try again." |
+| answers again | the banner left at the next answer, after 11.9 s: the poll that was out ran to its limit first |
+| sends half an answer and stops | the banner showed after 11.9 s |
+
+The model of the queue didn't change: every config gave its recorded result, and `sync` recorded the new file. Safari and
+Firefox were not walked.

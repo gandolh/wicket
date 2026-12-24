@@ -467,7 +467,7 @@ The last number given out is written to a one-row `last_ticket` table before its
 This repo was read and run on made-up data, and each finding was checked again in the code before it became a brief.
 Nothing was built.
 
-- [Task 37](briefs/todo/37-the-queue-page-goes-on-when-an-answer-is-slow-or-never-comes.md), The queue page goes on
+- [Task 37](briefs/done/37-the-queue-page-goes-on-when-an-answer-is-slow-or-never-comes.md), The queue page goes on
   when an answer is slow or never comes: the queue page no longer freezes behind a slow answer, and it says so when no
   answer comes.
 
@@ -486,3 +486,7 @@ The owner saw Recent calls today and as proposed on the design board and approve
 `design/38-a-failed-call-says-why-in-one-word/`. The words in the pictures were placed by hand, so the task's table
 decides which word a failure gets. [Task 38](briefs/todo/38-a-failed-call-says-why-in-one-word.md) moved from
 `blocked/` to `todo/` and names the drawing.
+
+## [2026-12-24] done | Task 37: the queue page goes on when an answer is slow or never comes
+
+Only the newest poll sets the next timer, so a refresh in the middle of a slow answer no longer starts two chains of polls that end each other. Every request of the page has 10 seconds: a poll that runs out shows today's banner and asks again, and an order that runs out closes its dialog with today's message. `usePolling` and `api.ts` have their first tests. The checked model gave every recorded result and is unchanged. Owner step: `node cli.ts wicket deploy` from vps-deploy, the web build only. See [the brief](briefs/done/37-the-queue-page-goes-on-when-an-answer-is-slow-or-never-comes.md).
