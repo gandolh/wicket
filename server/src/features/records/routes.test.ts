@@ -2,9 +2,10 @@ import { serializerCompiler, validatorCompiler } from "@fastify/type-provider-zo
 import type { AppCounts, ErrorBody } from "@wicket/shared";
 import Fastify, { type FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it } from "vitest";
+import { openDatabase } from "../../db/open.js";
 import { errors } from "../../plugins/errors.js";
 import { recordRoutes, type RecordsRoutesOptions } from "./routes.js";
-import type { StoredRecord } from "./store.js";
+import { Records, type StoredRecord } from "./store.js";
 
 const NOW = Date.UTC(2026, 10, 11, 12);
 
@@ -15,6 +16,7 @@ const row: StoredRecord = {
   model: "gpt-oss:120b",
   calls: 1,
   outcome: "ok",
+  reason: null,
   queuedAt: NOW - 3_000,
   startedAt: NOW - 2_000,
   finishedAt: NOW - 1_000,
@@ -56,6 +58,41 @@ describe("GET /v1/records", () => {
     expect(res.json()).toEqual({ records: [sent], counts: { day: [counts], week: [counts] } });
     expect(res.json<{ records: object[] }>().records[0]).not.toHaveProperty("calls");
     expect(limits).toEqual([50]);
+  });
+
+  it("gives a failure's word, and null for a failure kept without one or with a word this build doesn't know", async () => {
+    const db = openDatabase(":memory:");
+    try {
+      const records = new Records(db);
+      records.add({ ...row, ticket: 7, outcome: "failed", reason: "quota" });
+      const insert = db.prepare(
+        `INSERT INTO records (app, ticket, outcome, reason, queued_at, finished_at, wait_ms)
+         VALUES ('just-a-bot', ?, 'failed', ?, 1, ?, 1)`,
+      );
+      insert.run(6, null, NOW - 2_000);
+      insert.run(5, "PROMPT-a-word-of-a-later-build", NOW - 3_000);
+      app = await recordsApp(records);
+      const res = await app.inject({ url: "/v1/records" });
+      expect(res.statusCode).toBe(200);
+      expect(res.body).not.toContain("PROMPT-");
+      const sent = res.json<{ records: { ticket: number; outcome: string; reason: string | null }[] }>().records;
+      expect(sent.map((r) => [r.ticket, r.outcome, r.reason])).toEqual([
+        [7, "failed", "quota"],
+        [6, "failed", null],
+        [5, "failed", null],
+      ]);
+    } finally {
+      db.close();
+    }
+  });
+
+  it("never sends a reason that is no word of the list", async () => {
+    const sentence = "the cloud model answered 500: PROMPT-a-flat-near-the-park";
+    const leaky = { ...row, outcome: "failed", reason: sentence } as unknown as StoredRecord;
+    app = await recordsApp({ recent: () => [leaky], countsSince: () => [] });
+    const res = await app.inject({ url: "/v1/records" });
+    expect(res.statusCode).toBe(500);
+    expect(res.body).not.toContain("PROMPT-");
   });
 
   it("refuses a limit past 200 with the contract's 400, naming the field", async () => {

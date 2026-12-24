@@ -50,6 +50,7 @@ function recordsBody() {
     ticket: 1042 - index,
     model,
     outcome,
+    reason: outcome === "failed" ? "no-key" : null,
     queuedAt: NOW - minutes * 60_000 - (waited + (ran ?? 0)) * 1000,
     startedAt: ran === null ? null : NOW - minutes * 60_000 - ran * 1000,
     finishedAt: NOW - minutes * 60_000,

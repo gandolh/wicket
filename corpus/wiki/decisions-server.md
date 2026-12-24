@@ -1,6 +1,6 @@
 ---
-summary: Why Wicket's server is laid out as it is since 2026-11-11 (brief 13). The skills library's code structure (server.ts listens, app.ts builds, config.ts the one reader of the environment, fastify-plugin plugins, features used through their index, zod route schemas with a response schema per status), and what it rejected (autoload, TypeBox, decorators as dependencies or test seams, an ApiError class); the long-poll rule for connectionTimeout (35 s over a 25 s wait) and the other timeouts; the token guard kept a root hook, and no route declaring a 401. Read before moving a route, adding a feature or changing a timeout. Also: Wicket enforces the answer's format (plain, json or a JSON schema; one retry inside the job, then format_mismatch), built 2026-11-24.
-updated: 2026-11-24
+summary: Why Wicket's server is laid out as it is since 2026-11-11 (brief 13). The skills library's code structure (server.ts listens, app.ts builds, config.ts the one reader of the environment, fastify-plugin plugins, features used through their index, zod route schemas with a response schema per status), and what it rejected (autoload, TypeBox, decorators as dependencies or test seams, an ApiError class); the long-poll rule for connectionTimeout (35 s over a 25 s wait) and the other timeouts; the token guard kept a root hook, and no route declaring a 401. Read before moving a route, adding a feature or changing a timeout. Also: Wicket enforces the answer's format (plain, json or a JSON schema; one retry inside the job, then format_mismatch), built 2026-11-24. And: a failed call keeps one word of a closed list, in a column with no CHECK (2026-12-24).
+updated: 2026-12-24
 ---
 
 # Decisions: the server's layout
@@ -81,3 +81,17 @@ Built 2026-11-24 as decided, with three calls the brief left open: a schema ajv 
 (`bad-schema`), before any cloud call, rather than a 400 at submit, which would put ajv in the request path; the
 record counts the job's cloud calls (a `calls` column, the third migration), so a retry shows in the records; and a
 schema error's path shows a key the schema doesn't name as `*`, because that key is the model's text.
+
+## A failed call keeps one word of a closed list
+
+**2026-12-24.** A failed record carries a `reason`: `quota`, `time-limit`, `unreachable`, `cloud-error`, `bad-answer`,
+`wrong-format`, `bad-schema`, `no-key` or `unexpected` ([api.md](api.md) says when each). The list lives in
+[shared/src/api.ts](../../shared/src/api.ts), and the runner's `RunFailure` carries the word to the record. "Records hold
+counts and timings, never text" ([decisions.md](decisions.md)) still holds: a word of a fixed list is a name, like the
+outcome. Rejected: keeping the cloud's error text, which says more but can quote a prompt.
+
+The column (`reason TEXT`, the fifth migration) has **no `CHECK`**. The list will grow, and SQLite can't change a `CHECK`
+without rebuilding the table. What guards it instead: the type on the way in, and on the way out a word the list
+doesn't know reads as none, so an older build never stops at a newer row. The migration skips a column that is there
+already, so a database set back to schema 4 for the server before can come forward again
+([brief 38](../briefs/done/38-a-failed-call-says-why-in-one-word.md)).

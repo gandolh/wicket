@@ -1,4 +1,11 @@
-import type { AppCounts, QueueResponse, RecordView, RunningJob, WaitingJob } from "@wicket/shared";
+import {
+  FAILURE_LABELS,
+  type AppCounts,
+  type QueueResponse,
+  type RecordView,
+  type RunningJob,
+  type WaitingJob,
+} from "@wicket/shared";
 import type { ReactNode } from "react";
 import { FactGrid, FactTile } from "./components/Facts";
 import { EmptyRow, Table, Td, Th } from "./components/Table";
@@ -35,6 +42,23 @@ function Dur({ ms, className }: { ms: number; className?: string }) {
 
 function NotStarted() {
   return <span className="font-sans font-normal text-ink-muted">not started</span>;
+}
+
+/** The two words may part only between them, so that in a tight table the reason goes under "Failed". */
+function Outcome({ record: { outcome, reason } }: { record: RecordView }) {
+  return (
+    <>
+      <span className={cn("whitespace-nowrap", OUTCOME_CLASS[outcome], reason && "mr-1")}>
+        {OUTCOME_LABEL[outcome]}
+      </span>
+      {reason && (
+        <>
+          {" "}
+          <span className="font-normal whitespace-nowrap text-ink-muted">{FAILURE_LABELS[reason]}</span>
+        </>
+      )}
+    </>
+  );
 }
 
 export function LiveCard({ children }: { children: ReactNode }) {
@@ -202,8 +226,8 @@ export function RecordsTable({ records, now }: { records: RecordView[]; now: num
                 <Dur ms={record.waitMs} />
               </Td>
               <Td right>{record.runMs === null ? <NotStarted /> : <Dur ms={record.runMs} />}</Td>
-              <Td>
-                <span className={OUTCOME_CLASS[record.outcome]}>{OUTCOME_LABEL[record.outcome]}</span>
+              <Td className="py-1.5 pr-1.5! whitespace-normal">
+                <Outcome record={record} />
               </Td>
             </tr>
           ))}
@@ -217,7 +241,9 @@ export function RecordsTable({ records, now }: { records: RecordView[]; now: num
           >
             <div className="flex justify-between gap-3 text-heading font-medium @min-[480px]:basis-full">
               <span>{record.app}</span>
-              <span className={OUTCOME_CLASS[record.outcome]}>{OUTCOME_LABEL[record.outcome]}</span>
+              <span className="whitespace-nowrap">
+                <Outcome record={record} />
+              </span>
             </div>
             <div className="flex flex-wrap gap-x-4 text-ink-muted">
               <span className="font-mono font-medium">{record.ticket}</span>

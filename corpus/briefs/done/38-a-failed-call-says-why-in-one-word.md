@@ -98,3 +98,34 @@ empty answer |
 - The page looks like the drawing at 1280 and at 390. The builder's screenshots lie beside the drawing's pictures in
   the outcome note.
 - The repo's check exits 0. Deploy step: `all`, the owner's.
+
+## Outcome (2026-12-24)
+
+Built as decided; the commit's subject ends in `(brief 38)`. The runner throws a `RunFailure` with the word, the queue
+passes it on, and the record keeps it in a new `reason` column (schema 5). The container's log and the caller's answer
+read as before.
+
+Walked in Chromium with a stand-in cloud, on a database the build before had filled:
+
+| The cloud | The row says |
+|---|---|
+| answers 429 | Failed Quota |
+| never answers | Failed Time limit |
+| drops the connection | Failed Unreachable |
+| answers 500 | Failed Cloud error |
+| sends an empty answer | Failed Bad answer |
+| answers in the wrong format twice | Failed Wrong format |
+| (the four failures kept before) | Failed |
+
+**Beside the drawing** (`design/38-a-failed-call-says-why-in-one-word/`, `proposed-1280.webp` and `proposed-390.webp`): the
+same seven calls were made again and laid next to it. The word, its ink, its weight and its place are the same at both
+widths. At 1280 the columns stand up to 10 px further right, because the last cell gave up unused padding. The
+builder's pictures were looked at and not kept in the repo.
+
+**One thing the drawing doesn't show:** its calls all took "0 s". With yesterday's rows or a call of "2 min 00 s" the
+table has no room for a longer outcome, and at 1280 it ran 6 px out of its card with "Wrong format". So the word goes
+under "Failed", in the same cell, where it doesn't fit beside it. With the walk's rows nothing runs over from 320 to
+1400 px.
+
+**Going back:** the server before this one refuses a database at schema 5. With `user_version` set back to 4 it runs and
+writes, and the next upgrade finds the column and its words still there. Both were run.

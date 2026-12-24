@@ -148,13 +148,41 @@ export const OUTCOMES = ["ok", "failed", "cancelled"] as const;
 export const outcomeSchema = z.enum(OUTCOMES);
 export type Outcome = z.infer<typeof outcomeSchema>;
 
-/** One finished job as kept: names and numbers, never text. */
+/** Why a call failed, in one word of a closed list. The cloud's own error text can quote a prompt, so it is never kept. */
+export const FAILURE_REASONS = [
+  "quota",
+  "time-limit",
+  "unreachable",
+  "cloud-error",
+  "bad-answer",
+  "wrong-format",
+  "bad-schema",
+  "no-key",
+  "unexpected",
+] as const;
+export const failureReasonSchema = z.enum(FAILURE_REASONS);
+export type FailureReason = z.infer<typeof failureReasonSchema>;
+
+export const FAILURE_LABELS: Record<FailureReason, string> = {
+  quota: "Quota",
+  "time-limit": "Time limit",
+  unreachable: "Unreachable",
+  "cloud-error": "Cloud error",
+  "bad-answer": "Bad answer",
+  "wrong-format": "Wrong format",
+  "bad-schema": "Bad schema",
+  "no-key": "No key",
+  unexpected: "Unexpected",
+};
+
+/** One finished job as kept: names and numbers, never text. `reason` is null unless the job failed and its word is known. */
 export const recordSchema = z.object({
   id: z.number().int(),
   app: z.string(),
   ticket: z.number().int(),
   model: z.string().nullable(),
   outcome: outcomeSchema,
+  reason: failureReasonSchema.nullable(),
   queuedAt: z.number(),
   startedAt: z.number().nullable(),
   finishedAt: z.number(),

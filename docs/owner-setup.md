@@ -323,6 +323,15 @@ server go together.
 This deploy moves the database to schema 4, and an older image refuses to start on it. To be able to go back, stop the
 container and copy `wicket.sqlite` from `/srv/wicket-api/data` before you deploy.
 
+## 13. A failed call says why
+
+Since 2026-12-24 a failed call keeps one word that says why, and Recent calls shows it. Ship it from the vps-deploy
+checkout with `node cli.ts wicket all`, so the page and the server go together.
+
+This deploy moves the database to schema 5 (a `reason` column on the records), and an older image refuses to start on
+it. To go back, stop the container and run `PRAGMA user_version = 4;` on `/srv/wicket-api/data/wicket.sqlite`. The older
+image then runs as before, and the next deploy keeps the words that are there.
+
 ## Local development
 
 Running Wicket on your own machine, "Sign in with Ward" against a local Ward

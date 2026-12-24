@@ -59,6 +59,7 @@ describe("the queue page", () => {
       ticket: 40,
       model: null,
       outcome: "cancelled",
+      reason: null,
       queuedAt: now - 5_000,
       startedAt: null,
       finishedAt: now - 1_000,
@@ -67,5 +68,41 @@ describe("the queue page", () => {
     };
     const records = text(renderToStaticMarkup(<RecordsTable records={[record]} now={now} />));
     expect(records).toContain("just-a-bot 40 not started 4 s not started Cancelled");
+  });
+
+  describe("a failed call", () => {
+    /** What the table and the list for narrow screens say, in that order. */
+    function said(outcome: RecordView["outcome"], reason: RecordView["reason"]): string[] {
+      const at = {
+        queuedAt: now - 5_000,
+        startedAt: now - 4_000,
+        finishedAt: now - 1_000,
+        waitMs: 1_000,
+        runMs: 3_000,
+      };
+      const record: RecordView = { id: 1, app: "app", ticket: 40, model: "gpt-oss:120b", outcome, reason, ...at };
+      const html = text(renderToStaticMarkup(<RecordsTable records={[record]} now={now} />));
+      return [html.split(" 3 s ")[1]!.split(" app ")[0]!, html.split(" app ")[2]!.split(" 40 ")[0]!];
+    }
+
+    it.each([
+      ["quota", "Failed Quota"],
+      ["time-limit", "Failed Time limit"],
+      ["unreachable", "Failed Unreachable"],
+      ["cloud-error", "Failed Cloud error"],
+      ["bad-answer", "Failed Bad answer"],
+      ["wrong-format", "Failed Wrong format"],
+      ["bad-schema", "Failed Bad schema"],
+      ["no-key", "Failed No key"],
+      ["unexpected", "Failed Unexpected"],
+    ] as const)("with the reason %s says %s", (reason, words) => {
+      expect(said("failed", reason)).toEqual([words, words]);
+    });
+
+    it("kept without a reason says Failed alone, as OK and Cancelled stand alone", () => {
+      expect(said("failed", null)).toEqual(["Failed", "Failed"]);
+      expect(said("ok", null)).toEqual(["OK", "OK"]);
+      expect(said("cancelled", null)).toEqual(["Cancelled", "Cancelled"]);
+    });
   });
 });

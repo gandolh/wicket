@@ -1,6 +1,6 @@
 ---
 summary: Wicket's vocabulary. Job, app and app token, queue, ticket, now serving, position, the cloud model (the only model since 2026-11-04), force close, clear queue, a job's status vs a record's outcome, and record, each with the words they replace.
-updated: 2026-11-04
+updated: 2026-12-24
 ---
 
 # Glossary
@@ -65,10 +65,15 @@ _Avoid_: state, phase
 
 **Record**:
 The row Wicket keeps once a job ends: app, ticket, model, wait time, run time,
-outcome. Never any text.
+outcome, and a failure's reason. Never any text.
 _Avoid_: log, history, audit entry
 
 **Outcome**:
 How a record's job ended: `ok`, `failed` or `cancelled`. `ok` is a job whose
 status was `done`.
 _Avoid_: result (that is the answer a caller gets), status (that is the live job's)
+
+**Reason**:
+The one word, from a fixed list, that says why a record's job failed, such as
+`quota` or `time-limit`.
+_Avoid_: error (that is the sentence a caller gets), kind, cause

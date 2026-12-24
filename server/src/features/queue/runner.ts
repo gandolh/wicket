@@ -1,7 +1,7 @@
-import type { JobResult, Message } from "@wicket/shared";
+import type { FailureReason, JobResult, Message } from "@wicket/shared";
 import type { CloudSettings } from "../../config.js";
 import { answerInFormat, FormatFailure, isChecked, type CheckedFormat } from "./format.js";
-import type { Runner } from "./queue.js";
+import { RunFailure, type Runner } from "./queue.js";
 
 interface ProviderLog {
   error(message: string): void;
@@ -14,10 +14,12 @@ export interface ProviderOptions {
 }
 
 class ProviderFailure extends Error {
+  readonly reason: FailureReason;
   readonly kind: string;
 
-  constructor(kind: string, message: string) {
+  constructor(reason: FailureReason, kind: string, message: string) {
     super(message);
+    this.reason = reason;
     this.kind = kind;
     this.name = "ProviderFailure";
   }
@@ -66,9 +68,9 @@ async function chat(
   } catch (error) {
     if (signal.aborted) throw error;
     if (deadline.aborted) {
-      throw new ProviderFailure("timeout", `took longer than ${Math.round(endpoint.timeoutMs / 1000)} s`);
+      throw new ProviderFailure("time-limit", "timeout", `took longer than ${Math.round(endpoint.timeoutMs / 1000)} s`);
     }
-    throw new ProviderFailure("unreachable", "could not be reached");
+    throw new ProviderFailure("unreachable", "unreachable", "could not be reached");
   }
 
   let parsed: unknown;
@@ -83,27 +85,30 @@ async function chat(
       : undefined;
   if (status < 200 || status > 299) {
     throw new ProviderFailure(
+      status === 429 ? "quota" : "cloud-error",
       String(status),
       errorText ? `answered ${status}: ${cut(errorText, DETAIL_LENGTH)}` : `answered ${status}`,
     );
   }
-  if (parsed === undefined) throw new ProviderFailure("bad-body", "sent a body that is not JSON");
-  if (errorText) throw new ProviderFailure("error-body", `sent an error: ${cut(errorText, DETAIL_LENGTH)}`);
+  if (parsed === undefined) throw new ProviderFailure("bad-answer", "bad-body", "sent a body that is not JSON");
+  if (errorText) {
+    throw new ProviderFailure("bad-answer", "error-body", `sent an error: ${cut(errorText, DETAIL_LENGTH)}`);
+  }
   const message = (parsed as { message?: { content?: unknown; thinking?: unknown } }).message;
   const content = message?.content;
   if (typeof content !== "string" || content.trim() === "") {
     const thinking = message?.thinking;
     if (typeof thinking === "string" && thinking.trim() !== "") {
-      throw new ProviderFailure("thinking-only", "answered with reasoning and no answer");
+      throw new ProviderFailure("bad-answer", "thinking-only", "answered with reasoning and no answer");
     }
-    throw new ProviderFailure("empty", "sent an empty answer");
+    throw new ProviderFailure("bad-answer", "empty", "sent an empty answer");
   }
   return content.trim();
 }
 
-function reasonOf(error: unknown): { kind: string; message: string } {
-  if (error instanceof ProviderFailure) return { kind: error.kind, message: error.message };
-  return { kind: "unexpected", message: "failed unexpectedly" };
+function providerFailure(error: unknown): ProviderFailure {
+  if (error instanceof ProviderFailure) return error;
+  return new ProviderFailure("unexpected", "unexpected", "failed unexpectedly");
 }
 
 export const NO_KEY_ERROR = "the cloud model can't be asked: OLLAMA_API_KEY is not set";
@@ -116,7 +121,7 @@ export function createRunner(options: ProviderOptions): Runner {
   return async (request, { signal, attempt }): Promise<JobResult> => {
     if (!cloud) {
       log.error("a job failed: no OLLAMA_API_KEY");
-      throw new Error(NO_KEY_ERROR);
+      throw new RunFailure("no-key", NO_KEY_ERROR);
     }
     const deadline = AbortSignal.timeout(cloud.timeoutMs);
     const ask = (messages: Message[], format: CheckedFormat | undefined): Promise<string> => {
@@ -133,11 +138,12 @@ export function createRunner(options: ProviderOptions): Runner {
       if (signal.aborted) throw error;
       if (error instanceof FormatFailure) {
         log.error(`a job failed (${error.kind})`);
-        throw new Error(error.message, { cause: error });
+        const reason = error.kind === "bad-schema" ? "bad-schema" : "wrong-format";
+        throw new RunFailure(reason, error.message, { cause: error });
       }
-      const reason = reasonOf(error);
-      log.error(`the cloud failed (${reason.kind})`);
-      throw new Error(`the cloud model ${reason.message}`, { cause: error });
+      const { reason, kind, message } = providerFailure(error);
+      log.error(`the cloud failed (${kind})`);
+      throw new RunFailure(reason, `the cloud model ${message}`, { cause: error });
     }
   };
 }

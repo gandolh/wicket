@@ -476,7 +476,7 @@ Nothing was built.
 This one is the owner's answer of 2026-12-23 to the sweep's question: yes, one fixed word for a failed call. The code
 it names was read again before filing. Nothing was built.
 
-- [Task 38](briefs/todo/38-a-failed-call-says-why-in-one-word.md), waits for its drawing, A failed call says why,
+- [Task 38](briefs/done/38-a-failed-call-says-why-in-one-word.md), waits for its drawing, A failed call says why,
   in one fixed word: a failed call keeps one word from a fixed list that says why, and Recent calls shows it.
 
 ## [2026-12-23] unblocked | Task 38: the drawing is approved
@@ -484,9 +484,13 @@ it names was read again before filing. Nothing was built.
 The owner saw Recent calls today and as proposed on the design board and approved it as drawn: the word stands beside
 "Failed", not in a column of its own. The pictures and their README are in
 `design/38-a-failed-call-says-why-in-one-word/`. The words in the pictures were placed by hand, so the task's table
-decides which word a failure gets. [Task 38](briefs/todo/38-a-failed-call-says-why-in-one-word.md) moved from
+decides which word a failure gets. [Task 38](briefs/done/38-a-failed-call-says-why-in-one-word.md) moved from
 `blocked/` to `todo/` and names the drawing.
 
 ## [2026-12-24] done | Task 37: the queue page goes on when an answer is slow or never comes
 
 Only the newest poll sets the next timer, so a refresh in the middle of a slow answer no longer starts two chains of polls that end each other. Every request of the page has 10 seconds: a poll that runs out shows today's banner and asks again, and an order that runs out closes its dialog with today's message. `usePolling` and `api.ts` have their first tests. The checked model gave every recorded result and is unchanged. Owner step: `node cli.ts wicket deploy` from vps-deploy, the web build only. See [the brief](briefs/done/37-the-queue-page-goes-on-when-an-answer-is-slow-or-never-comes.md).
+
+## [2026-12-24] done | Task 38: a failed call says why, in one fixed word
+
+A failed call's record keeps one word of a closed list of nine (`FAILURE_REASONS` in `shared/src/api.ts`), `GET /v1/records` gives it as `reason`, and Recent calls shows it after "Failed". Failures kept before show "Failed" alone. No text of the cloud or of the request is kept. The word drops under "Failed" where the table is tight, which the drawing doesn't show. The database moves to schema 5, and an older server refuses it until `user_version` is set back to 4. The checked model gave every recorded result and is unchanged. Owner step: `node cli.ts wicket all` from vps-deploy. See [the brief](briefs/done/38-a-failed-call-says-why-in-one-word.md) and [decisions-server.md](wiki/decisions-server.md).

@@ -1,5 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { FINAL_STATUSES, type JobRequest, type JobResult, type JobStatus, type JobView } from "@wicket/shared";
+import {
+  FINAL_STATUSES,
+  type FailureReason,
+  type JobRequest,
+  type JobResult,
+  type JobStatus,
+  type JobView,
+} from "@wicket/shared";
 import type { JobRecord, Outcome } from "../records/index.js";
 
 export interface RunContext {
@@ -8,6 +15,17 @@ export interface RunContext {
 }
 
 export type Runner = (request: JobRequest, context: RunContext) => Promise<JobResult>;
+
+/** How a runner says why it failed: a sentence for the caller, and the word its record keeps. */
+export class RunFailure extends Error {
+  readonly reason: FailureReason;
+
+  constructor(reason: FailureReason, message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.reason = reason;
+    this.name = "RunFailure";
+  }
+}
 
 export class QueueFullError extends Error {
   readonly limit: number;
@@ -90,6 +108,10 @@ const DEFAULT_KEEP_FINISHED_MS = 10 * 60 * 1000;
 function failureMessage(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
   return text.length > 500 ? `${text.slice(0, 497)}...` : text;
+}
+
+function failureReason(error: unknown): FailureReason {
+  return error instanceof RunFailure ? error.reason : "unexpected";
 }
 
 export class Queue {
@@ -283,19 +305,19 @@ export class Queue {
       this.end(job, "done");
     } catch (error) {
       if (job.status !== "running") return;
-      this.end(job, "failed", failureMessage(error));
+      this.end(job, "failed", failureMessage(error), failureReason(error));
     }
   }
 
-  private end(job: Job, status: "done" | "failed" | "cancelled", error?: string): void {
+  private end(job: Job, status: "done" | "failed" | "cancelled", error?: string, reason?: FailureReason): void {
     const at = this.waiting.indexOf(job);
     if (at !== -1) this.waiting.splice(at, 1);
-    this.settle(job, status, error);
+    this.settle(job, status, error, reason);
     this.pump();
     this.changed();
   }
 
-  private settle(job: Job, status: "done" | "failed" | "cancelled", error?: string): void {
+  private settle(job: Job, status: "done" | "failed" | "cancelled", error?: string, reason?: FailureReason): void {
     const wasRunning = this.running === job;
     job.status = status;
     job.finishedAt = this.now();
@@ -314,6 +336,7 @@ export class Queue {
         model: job.model,
         calls: job.calls,
         outcome,
+        reason: reason ?? null,
         queuedAt: job.queuedAt,
         startedAt: job.startedAt,
         finishedAt: job.finishedAt,

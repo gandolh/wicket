@@ -255,6 +255,32 @@ describe("the queue", () => {
     ]);
   });
 
+  it("records a failure that brings no word as unexpected", async () => {
+    const { queue, calls, records } = setup();
+    queue.submit("app", ask());
+    calls[0]!.fail("something else broke");
+    await settle();
+    expect(records.map((r) => [r.outcome, r.reason])).toEqual([["failed", "unexpected"]]);
+  });
+
+  it("records no reason for a call that finished or was cancelled, even when its request fails after", async () => {
+    const { queue, calls, records } = setup();
+    queue.submit("app", ask("finishes"));
+    const closed = queue.submit("app", ask("force closed"));
+    queue.submit("app", ask("cleared"));
+    calls[0]!.answer();
+    await settle();
+    queue.clear();
+    queue.forceClose(closed.id);
+    calls[1]!.fail("aborted");
+    await settle();
+    expect(records.map((r) => [r.ticket, r.outcome, r.reason])).toEqual([
+      [1, "ok", null],
+      [3, "cancelled", null],
+      [2, "cancelled", null],
+    ]);
+  });
+
   it("forgets a finished job after the keep time", async () => {
     const { queue, calls, tick } = setup({ keepFinishedMs: 60_000 });
     const a = queue.submit("app", ask());

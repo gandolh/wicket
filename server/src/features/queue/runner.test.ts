@@ -1,9 +1,17 @@
-import { FINAL_STATUSES, type JobRequest, type JobResult, type JobView, type Message } from "@wicket/shared";
-import { afterEach, describe, expect, it } from "vitest";
+import {
+  FINAL_STATUSES,
+  type FailureReason,
+  type JobRequest,
+  type JobResult,
+  type JobView,
+  type Message,
+} from "@wicket/shared";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CloudSettings } from "../../config.js";
+import { openDatabase } from "../../db/open.js";
 import { answer, closeStubs, deadUrl, refuse, stub, type Handler } from "../../testing/ollama-stub.js";
-import type { JobRecord } from "../records/index.js";
-import { Queue, type RunContext } from "./queue.js";
+import { Records, type JobRecord } from "../records/index.js";
+import { Queue, type RunContext, type Runner } from "./queue.js";
 import { createRunner, NO_KEY_ERROR } from "./runner.js";
 
 afterEach(closeStubs);
@@ -449,5 +457,112 @@ describe("in the queue", () => {
     controller.abort();
     const error = await result.catch((e: unknown) => e as Error);
     expect(error).toMatchObject({ name: "AbortError" });
+  });
+});
+
+describe("the word a failed call keeps", () => {
+  const MARKER = "ANSWER-kept-nowhere-7a10";
+
+  async function kept(run: Runner, request: JobRequest = ask, meanwhile?: () => Promise<void>): Promise<unknown> {
+    const db = openDatabase(":memory:");
+    try {
+      const records = new Records(db);
+      const over = new Promise<void>((resolve) => {
+        const queue = new Queue({
+          run,
+          record: (record) => {
+            records.add(record);
+            resolve();
+          },
+        });
+        queue.submit("app", request);
+      });
+      await meanwhile?.();
+      await over;
+      return db.prepare("SELECT * FROM records").all();
+    } finally {
+      db.close();
+    }
+  }
+
+  /** The whole row, so that a column with any other text in it fails the test. */
+  function failedRow(reason: FailureReason, calls: number) {
+    return {
+      id: 1,
+      app: "app",
+      ticket: 1,
+      model: calls === 0 ? null : "gpt-oss:120b",
+      calls,
+      outcome: "failed",
+      reason,
+      queued_at: expect.any(Number) as number,
+      started_at: expect.any(Number) as number,
+      finished_at: expect.any(Number) as number,
+      wait_ms: expect.any(Number) as number,
+      run_ms: expect.any(Number) as number,
+    };
+  }
+
+  const answers: [FailureReason, string, number, Handler, JobRequest["format"]?][] = [
+    ["quota", "a 429", 1, (_req, res) => refuse(res, 429, `${MARKER}: you have reached your usage limit`)],
+    ["cloud-error", "a 500", 1, (_req, res) => refuse(res, 500, `${MARKER} while reading ${PROMPT}`)],
+    ["cloud-error", "a 401", 1, (_req, res) => refuse(res, 401, MARKER)],
+    ["bad-answer", "an empty body", 1, (_req, res) => res.end()],
+    ["bad-answer", "a body that isn't JSON", 1, (_req, res) => res.end(`<html>${MARKER}</html>`)],
+    ["bad-answer", "an error in a 200", 1, (_req, res) => refuse(res, 200, MARKER)],
+    ["bad-answer", "reasoning and no answer", 1, (_req, res) => reasoned(res)],
+    ["bad-answer", "an empty answer", 1, (_req, res) => answer(res, "  ")],
+    ["wrong-format", "prose twice where JSON was asked", 2, (_req, res) => answer(res, MARKER), "json"],
+    ["bad-schema", "a schema nobody can check", 0, (_req, res) => answer(res, MARKER), { type: MARKER }],
+  ];
+
+  function reasoned(res: Parameters<Handler>[1]) {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ message: { role: "assistant", thinking: MARKER, content: "" }, done: true }));
+  }
+
+  it.each(answers)("is %s for %s", async (reason, _name, calls, handler, format) => {
+    const cloud = await stub();
+    cloud.handle(handler);
+    const run = createRunner({ cloud: cloudAt(cloud.url) });
+    await expect(kept(run, { ...ask, ...(format && { format }) })).resolves.toEqual([failedRow(reason, calls)]);
+  });
+
+  it("is time-limit when the cloud never answers", async () => {
+    const limit = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(limit.signal);
+    try {
+      const cloud = await stub();
+      cloud.handle(() => undefined);
+      const run = createRunner({ cloud: cloudAt(cloud.url) });
+      const rows = kept(run, ask, async () => {
+        await cloud.reached;
+        limit.abort(new DOMException("Out of time", "TimeoutError"));
+      });
+      await expect(rows).resolves.toEqual([failedRow("time-limit", 1)]);
+    } finally {
+      timeout.mockRestore();
+    }
+  });
+
+  it("is unreachable when nobody takes the connection", async () => {
+    const run = createRunner({ cloud: cloudAt(await deadUrl()) });
+    await expect(kept(run)).resolves.toEqual([failedRow("unreachable", 1)]);
+  });
+
+  it("is no-key when no key is set", async () => {
+    await expect(kept(createRunner({ cloud: undefined }))).resolves.toEqual([failedRow("no-key", 0)]);
+  });
+
+  it("is unexpected for a fault of Wicket's own", async () => {
+    const run = createRunner({ cloud: cloudAt(await deadUrl()) });
+    const faulty: Runner = (request, { signal }) =>
+      run(request, {
+        signal,
+        attempt: () => {
+          throw new TypeError(`cannot read ${PROMPT}`);
+        },
+      });
+    await expect(kept(faulty)).resolves.toEqual([failedRow("unexpected", 0)]);
   });
 });

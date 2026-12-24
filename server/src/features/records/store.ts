@@ -1,4 +1,4 @@
-import type { AppCounts, Outcome } from "@wicket/shared";
+import { failureReasonSchema, type AppCounts, type FailureReason, type Outcome } from "@wicket/shared";
 import type { Db } from "../../db/open.js";
 
 export type { Outcome };
@@ -9,6 +9,7 @@ export interface JobRecord {
   model: string | null;
   calls: number;
   outcome: Outcome;
+  reason: FailureReason | null;
   queuedAt: number;
   startedAt: number | null;
   finishedAt: number;
@@ -27,11 +28,17 @@ interface Row {
   model: string | null;
   calls: number;
   outcome: Outcome;
+  reason: string | null;
   queued_at: number;
   started_at: number | null;
   finished_at: number;
   wait_ms: number;
   run_ms: number | null;
+}
+
+/** A word that a later build wrote reads as no word, so an older one never stops at a newer row. */
+function knownReason(word: string | null): FailureReason | null {
+  return failureReasonSchema.safeParse(word).data ?? null;
 }
 
 function fromRow(row: Row): StoredRecord {
@@ -42,6 +49,7 @@ function fromRow(row: Row): StoredRecord {
     model: row.model,
     calls: row.calls,
     outcome: row.outcome,
+    reason: knownReason(row.reason),
     queuedAt: row.queued_at,
     startedAt: row.started_at,
     finishedAt: row.finished_at,
@@ -59,8 +67,8 @@ export class Records {
 
   constructor(db: Db) {
     this.insert = db.prepare(
-      `INSERT INTO records (app, ticket, model, calls, outcome, queued_at, started_at, finished_at, wait_ms, run_ms)
-       VALUES (@app, @ticket, @model, @calls, @outcome, @queuedAt, @startedAt, @finishedAt, @waitMs, @runMs)`,
+      `INSERT INTO records (app, ticket, model, calls, outcome, reason, queued_at, started_at, finished_at, wait_ms, run_ms)
+       VALUES (@app, @ticket, @model, @calls, @outcome, @reason, @queuedAt, @startedAt, @finishedAt, @waitMs, @runMs)`,
     );
     this.maxTicketStmt = db.prepare(
       "SELECT COALESCE(MAX(ticket), 0) AS max FROM (SELECT ticket FROM records UNION ALL SELECT ticket FROM last_ticket)",

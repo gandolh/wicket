@@ -4,6 +4,10 @@ import Database from "better-sqlite3";
 
 export type Db = Database.Database;
 
+const ADD_REASON = `
+  ALTER TABLE records ADD COLUMN reason TEXT;
+  `;
+
 export const MIGRATIONS: string[] = [
   `
   CREATE TABLE records (
@@ -34,7 +38,12 @@ export const MIGRATIONS: string[] = [
     ticket INTEGER NOT NULL
   );
   `,
+  ADD_REASON,
 ];
+
+function hasReason(db: Db): boolean {
+  return (db.pragma("table_info(records)") as { name: string }[]).some((column) => column.name === "reason");
+}
 
 function migrate(db: Db): void {
   const current = db.pragma("user_version", { simple: true }) as number;
@@ -44,7 +53,8 @@ function migrate(db: Db): void {
   for (const [version, migration] of MIGRATIONS.entries()) {
     if (version < current) continue;
     db.transaction(() => {
-      db.exec(migration);
+      // Setting user_version back to 4 lets the server before this column run. The column is still there on the way up.
+      if (migration !== ADD_REASON || !hasReason(db)) db.exec(migration);
       db.pragma(`user_version = ${version + 1}`);
     })();
   }

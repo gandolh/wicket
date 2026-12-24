@@ -1,6 +1,6 @@
 ---
-summary: The API contract callers build against (just-a-bot quotes it), settled 2026-11-04. WICKET_URL and WICKET_TOKEN; POST /v1/jobs, GET /v1/jobs/:id with ?wait long-polling, DELETE /v1/jobs/:id; the admin routes for the page (GET /v1/queue, force close, clear queue); what ticket, nowServing and position mean; the statuses; format plain, json or a JSON schema, which Wicket checks, asking once more, since 2026-11-24 (format_mismatch); result { text, model } (backup dropped 2026-11-04, cloud only); a cloud failure fails the job; errors (400, 401, 404, 503 queue_full); how long an answer is kept; health and metrics. Read before writing a caller or changing a route.
-updated: 2026-11-24
+summary: The API contract callers build against (just-a-bot quotes it), settled 2026-11-04. WICKET_URL and WICKET_TOKEN; POST /v1/jobs, GET /v1/jobs/:id with ?wait long-polling, DELETE /v1/jobs/:id; the admin routes for the page (GET /v1/queue, force close, clear queue); what ticket, nowServing and position mean; the statuses; format plain, json or a JSON schema, which Wicket checks, asking once more, since 2026-11-24 (format_mismatch); result { text, model } (backup dropped 2026-11-04, cloud only); a cloud failure fails the job; errors (400, 401, 404, 503 queue_full); how long an answer is kept; health and metrics; since 2026-12-24 the word a failed record keeps (`reason`). Read before writing a caller or changing a route.
+updated: 2026-12-24
 ---
 
 # API
@@ -134,6 +134,12 @@ token that names the app).
 - `GET /v1/records?limit=N` (default 50, at most 200): an addition for the
   page, session only: the newest records, and per app for the last 24 hours
   and 7 days the total, `ok`, `failed` and `cancelled`.
+  A record's `reason` (2026-12-24) is `null`, or for a failed call one word:
+  `quota` (the cloud answered 429), `time-limit`, `unreachable`,
+  `cloud-error` (any other status outside 200 to 299), `bad-answer` (not JSON,
+  an error in the body, reasoning only, or empty), `wrong-format` (after the
+  second try), `bad-schema`, `no-key`, or `unexpected`. A failure kept before
+  that day has `null`. A job's own `error` doesn't carry the word.
 - The two admin POSTs refuse a browser that says it came from another site
   (403 `cross_site`), before the body is read as valid or not.
 - `GET /v1/health`: open, `{ ok: true }`, for the deploy's check.

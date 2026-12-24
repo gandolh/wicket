@@ -60,7 +60,7 @@ describe("the schema", () => {
     first.close();
 
     const db = openDatabase(path);
-    expect(db.pragma("user_version", { simple: true })).toBe(4);
+    expect(db.pragma("user_version", { simple: true })).toBe(MIGRATIONS.length);
     expect(new Records(db).maxTicket()).toBe(12);
     expect(db.prepare("SELECT * FROM last_ticket").all()).toEqual([{ one: 1, ticket: 12 }]);
     expect(db.prepare("SELECT app, ticket, calls FROM records").all()).toEqual([
@@ -92,5 +92,75 @@ describe("the schema", () => {
       { ticket: 2, calls: 0 },
     ]);
     db.close();
+  });
+
+  describe("the reason of a failed call", () => {
+    function atSchema4(fill?: (old: Database.Database) => void): string {
+      const dir = mkdtempSync(join(tmpdir(), "wicket-db-"));
+      dirs.push(dir);
+      const path = join(dir, "wicket.sqlite");
+      const old = new Database(path);
+      for (const migration of MIGRATIONS.slice(0, 4)) old.exec(migration);
+      old.pragma("user_version = 4");
+      fill?.(old);
+      old.close();
+      return path;
+    }
+
+    function addFailed(db: Database.Database, ticket: number) {
+      db.prepare(
+        `INSERT INTO records (app, ticket, model, calls, outcome, queued_at, started_at, finished_at, wait_ms, run_ms)
+         VALUES ('just-a-bot', ?, 'gpt-oss:120b', 1, 'failed', 1, 2, ?, 1, 1)`,
+      ).run(ticket, ticket);
+    }
+
+    const failed = { app: "app", model: null, calls: 0, outcome: "failed", startedAt: null, runMs: null } as const;
+    const timed = { queuedAt: 1, finishedAt: 100, waitMs: 99 };
+
+    function reasons(path: string): [number, string, string | null][] {
+      const db = openDatabase(path);
+      try {
+        return new Records(db).recent(10).map((r) => [r.ticket, r.outcome, r.reason]);
+      } finally {
+        db.close();
+      }
+    }
+
+    function addAndClose(path: string) {
+      const db = openDatabase(path);
+      expect(db.pragma("user_version", { simple: true })).toBe(5);
+      new Records(db).add({ ...failed, ...timed, ticket: 50, reason: "quota" });
+      db.close();
+    }
+
+    it("is empty for a failure kept before it had one, and kept for the next", () => {
+      const path = atSchema4((old) => addFailed(old, 7));
+      addAndClose(path);
+      expect(reasons(path)).toEqual([
+        [50, "failed", "quota"],
+        [7, "failed", null],
+      ]);
+    });
+
+    it("is added to a database at schema 4 with nothing in it", () => {
+      const path = atSchema4();
+      addAndClose(path);
+      expect(reasons(path)).toEqual([[50, "failed", "quota"]]);
+    });
+
+    it("keeps the words of a database that has the column and was set back to schema 4", () => {
+      const path = atSchema4((old) => {
+        old.exec("ALTER TABLE records ADD COLUMN reason TEXT");
+        addFailed(old, 7);
+        old.exec("UPDATE records SET reason = 'time-limit'");
+        addFailed(old, 8);
+      });
+      addAndClose(path);
+      expect(reasons(path)).toEqual([
+        [50, "failed", "quota"],
+        [8, "failed", null],
+        [7, "failed", "time-limit"],
+      ]);
+    });
   });
 });
