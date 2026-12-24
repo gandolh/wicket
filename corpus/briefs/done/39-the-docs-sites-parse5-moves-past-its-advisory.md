@@ -57,3 +57,24 @@ All settled. None is open.
 - `npm run docs` in `docs-site/` exits 0, and the built site has its pages and its search index.
 - `npm run check` at the root exits 0.
 - Deploy step: the docs site only (`node cli.ts wicket-docs deploy`), the owner's.
+
+## Outcome (2026-12-24)
+
+`parse5` is 8.1.1 everywhere in `docs-site/`, and no 7.x copy is left. `npm audit --omit=dev` there names no `parse5`
+advisory; `domutils` stays.
+
+Two changes did it: the override under `cheerio`, and `hast-util-raw` updated by npm in the lockfile from 9.1.0 to
+9.2.2, inside the range `rehype-raw` already asks for.
+
+**The second override was tried and taken out.** With `parse5` 8.1.1 forced under `hast-util-raw` 9.1.0, the audit
+was clean and the built site was byte-identical to the one before, but text at the end of a raw HTML fragment was
+dropped: `<div>y` kept the `div` and lost the `y`, and `<b>x</b> tail` lost `tail`. No page here has such a fragment,
+so the build said nothing. `hast-util-raw` 9.2.2 asks for `parse5` 8 itself and keeps that text, so it needs no
+override.
+
+Checked against the packages of the commit before: the same inputs through `hast-util-raw` and through both copies of
+`cheerio` give the same output. `npm ci`, `npm run docs` and `npm run typecheck` exit 0 in `docs-site/`. The search
+index and the sitemap are byte-identical, and so are all tables and code blocks of the 22 pages. The pages differ only
+in asset hashes and in fewer blank lines where 9.1.0 had left a run of them before each table.
+
+Owner step: `node cli.ts wicket-docs deploy` from vps-deploy.

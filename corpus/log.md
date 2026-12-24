@@ -497,4 +497,8 @@ A failed call's record keeps one word of a closed list of nine (`FAILURE_REASONS
 
 ## [2026-12-24] filed | Task 39 and a todo
 
-[Task 39](briefs/todo/39-the-docs-sites-parse5-moves-past-its-advisory.md): the docs site's `parse5` moves to 8.1.1 with an override, so its audit names one known package. [A todo](todos/what-the-queue-page-and-reason-tasks-left.md) keeps what the builder of tasks 37 and 38 saw and left.
+[Task 39](briefs/done/39-the-docs-sites-parse5-moves-past-its-advisory.md): the docs site's `parse5` moves to 8.1.1 with an override, so its audit names one known package. [A todo](todos/what-the-queue-page-and-reason-tasks-left.md) keeps what the builder of tasks 37 and 38 saw and left.
+
+## [2026-12-24] done | Task 39: the docs site's parse5 moves past its advisory
+
+`parse5` is 8.1.1 in `docs-site/`, by an override under `cheerio` and `hast-util-raw` updated to 9.2.2 in the lockfile. Forcing `parse5` 8 under `hast-util-raw` 9.1.0 dropped text at the end of a raw HTML fragment while the build stayed green, so that override was not kept. The audit now names `domutils` alone. Owner step: `node cli.ts wicket-docs deploy` from vps-deploy. See [the brief](briefs/done/39-the-docs-sites-parse5-moves-past-its-advisory.md).
