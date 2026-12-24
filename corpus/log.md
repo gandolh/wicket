@@ -520,4 +520,8 @@ From the estate's dependency audit of 2026-12-22. `@playwright/test` 1.62.0 to 1
 
 Six advisories name `domutils` up to 4.0.2 and no package above it takes the fix. The owner chose to replace it. A
 29-line layer over the fixed 4.1.2, tried in copies of two docs builds, leaves both audits clean and every built file
-the same. [Task 40](briefs/todo/40-the-docs-build-takes-domutils-through-a-layer-of-our-own.md).
+the same. [Task 40](briefs/done/40-the-docs-build-takes-domutils-through-a-layer-of-our-own.md).
+
+## [2026-12-24] done | Task 40: the docs build takes `domutils` 4.1 through a small layer of our own
+
+`docs-site/vendor/domutils-compat/` stands in for `domutils`: the fixed 4.1.2 plus the seven names its older callers still use. Both audits of `docs-site/` go from 33 high to 0, `npm ls domutils` shows every user on the folder, and the 62 built files are byte for byte the same. The root lockfile and the image don't change. It goes when the packages above ask for 4.1 themselves. Nothing to deploy on its own. See [the brief](briefs/done/40-the-docs-build-takes-domutils-through-a-layer-of-our-own.md) and [decisions-docs-site.md](wiki/decisions-docs-site.md).

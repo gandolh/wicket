@@ -95,3 +95,30 @@ All settled. None is open.
   differs is named with its reason, and no page's text differs.
 - A search in the built site opens a hit.
 - `npm run check` exits 0. Nothing deploys on its own.
+
+## Outcome (2026-12-24)
+
+Built as written, and the trial's numbers held. `docs-site/vendor/domutils-compat/` holds the four files with the
+checksums of the source. `npm ls domutils` exits 0 with its eight users on `./vendor/domutils-compat`, and a third
+`npm install` changes nothing.
+
+| | Before | After |
+|---|---|---|
+| `npm audit`, with and without dev packages | 33 high, all six advisories about `domutils` | 0 |
+| The docs build and the typecheck in `docs-site/` | exit 0 | exit 0 |
+| Built files | 62, 22 of them pages | the same 62, every file byte for byte the same |
+| `search-index.json` | 876,468 bytes | byte for byte the same |
+
+A search for "queue" in the built site listed hits, and the first opened the glossary at "The queue".
+
+In the lockfile `node_modules/domutils` became a link to the folder. Added: `domutils-upstream` 4.1.2 with
+`dom-serializer` 3.2.0, `domelementtype` 3.0.0, `domhandler` 6.0.1 and `entities` 9.0.0 under it. Removed: `renderkid`'s
+own `domutils` 2.8.0 and `dom-serializer` 1.4.1. The other 1,362 entries are unchanged.
+
+No ignore list and no Dockerfile changed: Prettier, ESLint and knip already skip `docs-site/`, and the one Dockerfile
+installs from the root lockfile. Every user of `domutils` is inside the docs build, so no other build was compared.
+
+The reason and the day it goes are in [decisions-docs-site.md](../../wiki/decisions-docs-site.md).
+
+Owner step: none on its own, the built files are the same. The next `node cli.ts wicket-docs deploy` from vps-deploy
+carries the new lockfile.

@@ -11,7 +11,8 @@ All of these were settled by the owner on 2026-11-04: most in the grill, and
 the last three when the owner kept calls the first build had made on its own.
 Calls a build makes on its own wait in [open-questions.md](open-questions.md)
 until the owner confirms them. The server's layout, its timeouts and its
-guards' shape are in [decisions-server.md](decisions-server.md).
+guards' shape are in [decisions-server.md](decisions-server.md), and the docs
+site's packages in [decisions-docs-site.md](decisions-docs-site.md).
 
 ## One service holds the key and queues every app's LLM calls
 _2026-11-04_. Every app in the estate that needs an LLM calls Wicket, and only
