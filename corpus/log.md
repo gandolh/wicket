@@ -494,3 +494,7 @@ Only the newest poll sets the next timer, so a refresh in the middle of a slow a
 ## [2026-12-24] done | Task 38: a failed call says why, in one fixed word
 
 A failed call's record keeps one word of a closed list of nine (`FAILURE_REASONS` in `shared/src/api.ts`), `GET /v1/records` gives it as `reason`, and Recent calls shows it after "Failed". Failures kept before show "Failed" alone. No text of the cloud or of the request is kept. The word drops under "Failed" where the table is tight, which the drawing doesn't show. The database moves to schema 5, and an older server refuses it until `user_version` is set back to 4. The checked model gave every recorded result and is unchanged. Owner step: `node cli.ts wicket all` from vps-deploy. See [the brief](briefs/done/38-a-failed-call-says-why-in-one-word.md) and [decisions-server.md](wiki/decisions-server.md).
+
+## [2026-12-24] filed | Task 39 and a todo
+
+[Task 39](briefs/todo/39-the-docs-sites-parse5-moves-past-its-advisory.md): the docs site's `parse5` moves to 8.1.1 with an override, so its audit names one known package. [A todo](todos/what-the-queue-page-and-reason-tasks-left.md) keeps what the builder of tasks 37 and 38 saw and left.
