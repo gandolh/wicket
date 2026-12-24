@@ -511,3 +511,7 @@ An app's JSON schema is compiled and checked through one helper with a limit of 
 
 A `slow-schema` failure is recorded as `wrong-format`, so Recent calls shows "Wrong format" for it.
 [Todo](todos/a-job-stopped-by-the-schema-time-limit-has-no-word-of-its-own.md).
+
+## [2026-12-24] done | Dependencies: Playwright 1.66.0
+
+From the estate's dependency audit of 2026-12-22. `@playwright/test` 1.62.0 to 1.66.0 in `web/`, because its Chromium (151) was eight majors behind Chrome. The new one brings Chromium 160 and no longer asks for `fsevents` 2.3.2, so that entry left the lockfile. Tests only, nothing to deploy. The gate, both builds and the browser specs pass (48 passed, 44 screenshot specs skipped without `SHOTS_DIR`). `parse5` had already moved with task 39. The audit still names `domutils` 2.8.0 and 3.2.2 in `docs-site/` (GHSA-42h4-gpjh-8xhf and five more, fixed in 4.1.0): the newest `cheerio` and `renderkid` still ask for the old lines, and only the docs build reads them, over this repo's own pages.
