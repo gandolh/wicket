@@ -515,3 +515,9 @@ A `slow-schema` failure is recorded as `wrong-format`, so Recent calls shows "Wr
 ## [2026-12-24] done | Dependencies: Playwright 1.66.0
 
 From the estate's dependency audit of 2026-12-22. `@playwright/test` 1.62.0 to 1.66.0 in `web/`, because its Chromium (151) was eight majors behind Chrome. The new one brings Chromium 160 and no longer asks for `fsevents` 2.3.2, so that entry left the lockfile. Tests only, nothing to deploy. The gate, both builds and the browser specs pass (48 passed, 44 screenshot specs skipped without `SHOTS_DIR`). `parse5` had already moved with task 39. The audit still names `domutils` 2.8.0 and 3.2.2 in `docs-site/` (GHSA-42h4-gpjh-8xhf and five more, fixed in 4.1.0): the newest `cheerio` and `renderkid` still ask for the old lines, and only the docs build reads them, over this repo's own pages.
+
+## [2026-12-24] todo | Task 40 filed: the docs build takes `domutils` 4.1 through a small layer of our own
+
+Six advisories name `domutils` up to 4.0.2 and no package above it takes the fix. The owner chose to replace it. A
+29-line layer over the fixed 4.1.2, tried in copies of two docs builds, leaves both audits clean and every built file
+the same. [Task 40](briefs/todo/40-the-docs-build-takes-domutils-through-a-layer-of-our-own.md).
