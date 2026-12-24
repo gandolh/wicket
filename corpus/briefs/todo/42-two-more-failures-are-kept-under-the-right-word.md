@@ -58,9 +58,10 @@ All settled. None is open.
 ## What to do
 
 1. Run the checked model before the change, as `.claude/skills/verify-queue/SKILL.md` says.
-2. Two failing rows in the table of `runner.test.ts` that reads the whole kept row back: a schema that runs past its
-   second, and
-   a body of `null`. `format.test.ts:205` has a schema that takes that long.
+2. Two failing rows in the table of `server/src/features/queue/runner.test.ts` that reads the whole kept row back: a
+   schema that
+   runs past its second, and
+   a body of `null`. `server/src/features/queue/format.test.ts:205` has a schema that takes that long.
 3. The two changes, the word and its label.
 4. `corpus/wiki/api.md` says that `wrong-format` covers a schema stopped at its limit: correct it.
 5. Run the model and the replay again, then `sync`.
@@ -71,5 +72,6 @@ All settled. None is open.
 - On a throwaway database with failed rows from before, those rows are the same after the new server has run and kept
   two more.
 - Recent calls shows "Failed Wrong format" for the slow schema, as today.
-- Every config of the model gives its recorded result, and `queue.replay.test.ts` passes unchanged.
+- Every config of the model gives its recorded result, and `server/src/features/queue/queue.replay.test.ts` passes
+  unchanged.
 - `npm run check` exits 0.

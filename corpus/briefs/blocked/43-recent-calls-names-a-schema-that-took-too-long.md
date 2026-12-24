@@ -19,7 +19,7 @@ sends the
 person to the model's answer, while the schema of the app that asked is what needs work.
 
 The word `slow-schema` is kept for such a call since 42, and its label in
-`FAILURE_LABELS` (`shared/src/api.ts:165`) is still "Wrong format". The server's log has said `slow-schema` from the
+`FAILURE_LABELS` (`shared/src/api.ts:166`) is still "Wrong format". The server's log has said `slow-schema` from the
 start
 (`server/src/features/queue/format.ts:109`).
 

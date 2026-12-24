@@ -16,7 +16,7 @@ One line of the queue page's polling has no effect, and no test notices when it 
 tab is
 hidden, but the timer's own step already does nothing in a hidden tab.
 
-`web/src/usePolling.ts:37-40` calls `clearTimeout(timer)` when the tab hides. The timer runs `tick`, which clears the
+`web/src/usePolling.ts:39` calls `clearTimeout(timer)` when the tab hides. The timer runs `tick`, which clears the
 timer and
 returns at once while `document.hidden` is true. When the tab is shown again, `tick` runs and clears a timer that is
 still

@@ -59,5 +59,6 @@ All settled. None is open.
 - An answer with an unknown outcome is still refused.
 - In a browser with a stand-in server that sends an unknown word, the row says "Failed" alone and the other rows are
   there.
-- Every config of the model gives its recorded result, and `queue.replay.test.ts` passes unchanged.
+- Every config of the model gives its recorded result, and `server/src/features/queue/queue.replay.test.ts` passes
+  unchanged.
 - `npm run check` exits 0.
