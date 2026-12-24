@@ -4,7 +4,7 @@ created: 2026-12-24
 status: promoted
 ---
 
-Promoted on 2026-12-24 to [task 42](../briefs/todo/42-two-more-failures-are-kept-under-the-right-word.md) and [task
+Promoted on 2026-12-24 to [task 42](../briefs/done/42-two-more-failures-are-kept-under-the-right-word.md) and [task
 43](../briefs/blocked/43-recent-calls-names-a-schema-that-took-too-long.md) (waits for its drawing).
 
 A job that fails as `slow-schema` is recorded as `wrong-format`, so Recent calls shows "Wrong format" for it. The

@@ -94,7 +94,7 @@ async function chat(
   if (errorText) {
     throw new ProviderFailure("bad-answer", "error-body", `sent an error: ${cut(errorText, DETAIL_LENGTH)}`);
   }
-  const message = (parsed as { message?: { content?: unknown; thinking?: unknown } }).message;
+  const { message } = (parsed ?? {}) as { message?: { content?: unknown; thinking?: unknown } };
   const content = message?.content;
   if (typeof content !== "string" || content.trim() === "") {
     const thinking = message?.thinking;
@@ -138,7 +138,7 @@ export function createRunner(options: ProviderOptions): Runner {
       if (signal.aborted) throw error;
       if (error instanceof FormatFailure) {
         log.error(`a job failed (${error.kind})`);
-        const reason = error.kind === "bad-schema" ? "bad-schema" : "wrong-format";
+        const reason = error.kind === "bad-schema" || error.kind === "slow-schema" ? error.kind : "wrong-format";
         throw new RunFailure(reason, error.message, { cause: error });
       }
       const { reason, kind, message } = providerFailure(error);

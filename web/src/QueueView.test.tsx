@@ -93,6 +93,7 @@ describe("the queue page", () => {
       ["bad-answer", "Failed Bad answer"],
       ["wrong-format", "Failed Wrong format"],
       ["bad-schema", "Failed Bad schema"],
+      ["slow-schema", "Failed Wrong format"],
       ["no-key", "Failed No key"],
       ["unexpected", "Failed Unexpected"],
     ] as const)("with the reason %s says %s", (reason, words) => {

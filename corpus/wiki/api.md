@@ -143,9 +143,11 @@ token that names the app).
   A record's `reason` (2026-12-24) is `null`, or for a failed call one word:
   `quota` (the cloud answered 429), `time-limit`, `unreachable`,
   `cloud-error` (any other status outside 200 to 299), `bad-answer` (not JSON,
-  an error in the body, reasoning only, or empty), `wrong-format` (after the
-  second try, or a schema stopped at its time limit), `bad-schema`, `no-key`, or `unexpected`. A failure kept before
-  that day has `null`. A job's own `error` doesn't carry the word.
+  an error in the body, reasoning only, or empty, a body of `null` too),
+  `wrong-format` (after the second try), `bad-schema`, `slow-schema` (a compile
+  or a check stopped at its time limit), `no-key`, or `unexpected`. A failure
+  kept before that day has `null`, and one kept before `slow-schema` was on the
+  list has `wrong-format`. A job's own `error` doesn't carry the word.
 - The two admin POSTs refuse a browser that says it came from another site
   (403 `cross_site`), before the body is read as valid or not.
 - `GET /v1/health`: open, `{ ok: true }`, for the deploy's check.

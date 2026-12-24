@@ -276,6 +276,7 @@ describe("failing", () => {
       /^the cloud model sent a body that is not JSON$/,
     ],
     ["an empty answer", (_req, res) => answer(res, "   "), /^the cloud model sent an empty answer$/],
+    ["a body that is only null", (_req, res) => res.end("null"), /^the cloud model sent an empty answer$/],
     [
       "an error in a 200",
       (_req, res) => refuse(res, 200, "model not loaded"),
@@ -462,6 +463,8 @@ describe("in the queue", () => {
 
 describe("the word a failed call keeps", () => {
   const MARKER = "ANSWER-kept-nowhere-7a10";
+  const SLOW = { type: "string", pattern: "^(a+)+$" };
+  const ALMOST = JSON.stringify(`${"a".repeat(40)}!`);
 
   async function kept(run: Runner, request: JobRequest = ask, meanwhile?: () => Promise<void>): Promise<unknown> {
     const db = openDatabase(":memory:");
@@ -512,8 +515,10 @@ describe("the word a failed call keeps", () => {
     ["bad-answer", "an error in a 200", 1, (_req, res) => refuse(res, 200, MARKER)],
     ["bad-answer", "reasoning and no answer", 1, (_req, res) => reasoned(res)],
     ["bad-answer", "an empty answer", 1, (_req, res) => answer(res, "  ")],
+    ["bad-answer", "a body that is only null", 1, (_req, res) => res.end("null")],
     ["wrong-format", "prose twice where JSON was asked", 2, (_req, res) => answer(res, MARKER), "json"],
     ["bad-schema", "a schema nobody can check", 0, (_req, res) => answer(res, MARKER), { type: MARKER }],
+    ["slow-schema", "a schema that takes over a second to check", 1, (_req, res) => answer(res, ALMOST), SLOW],
   ];
 
   function reasoned(res: Parameters<Handler>[1]) {

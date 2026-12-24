@@ -85,7 +85,7 @@ schema error's path shows a key the schema doesn't name as `*`, because that key
 ## A failed call keeps one word of a closed list
 
 **2026-12-24.** A failed record carries a `reason`: `quota`, `time-limit`, `unreachable`, `cloud-error`, `bad-answer`,
-`wrong-format`, `bad-schema`, `no-key` or `unexpected` ([api.md](api.md) says when each). The list lives in
+`wrong-format`, `bad-schema`, `slow-schema`, `no-key` or `unexpected` ([api.md](api.md) says when each). The list lives in
 [shared/src/api.ts](../../shared/src/api.ts), and the runner's `RunFailure` carries the word to the record. "Records hold
 counts and timings, never text" ([decisions.md](decisions.md)) still holds: a word of a fixed list is a name, like the
 outcome. Rejected: keeping the cloud's error text, which says more but can quote a prompt.
@@ -95,3 +95,8 @@ without rebuilding the table. What guards it instead: the type on the way in, an
 doesn't know reads as none, so an older build never stops at a newer row. The migration skips a column that is there
 already, so a database set back to schema 4 for the server before can come forward again
 ([brief 38](../briefs/done/38-a-failed-call-says-why-in-one-word.md)).
+
+`slow-schema` came later the same day, with no migration, and a `null` body moved from `unexpected` to `bad-answer`.
+Rows kept before stay as they are: nothing in them says which of the two they were. The page says "Wrong format" for
+the new word until a text of its own is drawn, and a page that doesn't know a word says "Failed" alone
+([brief 42](../briefs/done/42-two-more-failures-are-kept-under-the-right-word.md)).

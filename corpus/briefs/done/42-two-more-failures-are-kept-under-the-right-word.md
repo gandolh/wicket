@@ -75,3 +75,35 @@ All settled. None is open.
 - Every config of the model gives its recorded result, and `server/src/features/queue/queue.replay.test.ts` passes
   unchanged.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-24)
+
+A call whose schema is stopped at its time limit is kept as `slow-schema`, and a cloud body of `null` as `bad-answer`,
+with "the cloud model sent an empty answer" for the caller and `empty` in the log. `FAILURE_LABELS` says "Wrong format"
+for the new word until task 43's drawing. The caller's text and the log's line for a slow schema are as before. No
+migration, and no stored row is touched.
+
+Tests, each seen to fail first: the two rows in the table of `runner.test.ts` that reads the whole kept row back, and
+the label in `QueueView.test.tsx`. One more row there holds the caller's text for `null`. The row for the slow schema
+takes its real second, as the one in `format.test.ts` does, because the limit is the engine's own and no test clock
+moves it. Four rules were broken once each and a test failed for each: `null` not guarded, `slow-schema` under
+`wrong-format`, `bad-schema` under another word, and a label of its own for the new word.
+
+Walked with a stand-in cloud on a throwaway database that the server before had filled:
+
+| Kept by | Slow schema | `null` |
+|---|---|---|
+| the server before | `wrong-format` | `unexpected` |
+| this one | `slow-schema` | `bad-answer` |
+
+The six rows from before are the same in every column after the new server ran and kept two more. Recent calls says
+"Failed Wrong format" for both slow schemas, at 1280 and at 390 px. A page of task 41 that stayed open while the server
+was changed kept its list and said "Failed" alone for the new word.
+
+A page loaded before task 41 doesn't know the word and has no fallback. When 41 and 42 go out in one deploy, such a page
+stops showing new calls after the first slow schema, until it is reloaded.
+
+The checked model gave every recorded result before and after, the replay passes unchanged, and `npm run check` exits 0.
+Not run: Safari, Firefox, the image build.
+
+Owner step: `node cli.ts wicket all` from vps-deploy.

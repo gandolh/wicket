@@ -534,7 +534,7 @@ code before it became a brief. Nothing was built.
 
 - [Task 41](briefs/done/41-a-reason-the-page-does-not-know-shows-failed-alone.md), A reason the page doesn't know
   shows Failed alone: an open queue page keeps its records when the server knows a newer failure word.
-- [Task 42](briefs/todo/42-two-more-failures-are-kept-under-the-right-word.md), Two more failures are kept under the
+- [Task 42](briefs/done/42-two-more-failures-are-kept-under-the-right-word.md), Two more failures are kept under the
   right word: a schema stopped at its time limit is kept as slow-schema, and a cloud body of null as bad-answer.
 - [Task 43](briefs/blocked/43-recent-calls-names-a-schema-that-took-too-long.md), waits for its drawing, Recent calls
   names a schema that took too long: a call stopped by the schema's time limit says Slow schema in Recent calls.
@@ -547,3 +547,7 @@ code before it became a brief. Nothing was built.
 ## [2026-12-24] done | Task 41: a reason the page doesn't know shows Failed alone
 
 An open queue page keeps its list of calls when the server sends a failure word that the page doesn't know: the row says "Failed" alone. Before, one such word failed the whole answer until a reload. Only the page's own parse is lenient, and only for a word: the shared schema stays strict. It helps pages loaded from this version on. The checked model gave every recorded result and is unchanged. Owner step: `node cli.ts wicket deploy` from vps-deploy, the web build only. See [the brief](briefs/done/41-a-reason-the-page-does-not-know-shows-failed-alone.md).
+
+## [2026-12-24] done | Task 42: two more failures are kept under the right word
+
+A call whose schema is stopped at its time limit is kept as `slow-schema`, and a cloud body of `null` as `bad-answer`. The list has ten words. Recent calls still says "Wrong format" for the new one, until task 43's drawing. Rows kept before stay as they are, with no migration. `wiki/api.md` says when each word is used. The checked model gave every recorded result and is unchanged. Owner step: `node cli.ts wicket all` from vps-deploy; a page that was open before it needs one reload. See [the brief](briefs/done/42-two-more-failures-are-kept-under-the-right-word.md) and [decisions-server.md](wiki/decisions-server.md).
