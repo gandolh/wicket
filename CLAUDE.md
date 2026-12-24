@@ -34,6 +34,10 @@ shows the queue. Read [corpus/index.md](corpus/index.md) first.
   the server itself. Routes are written without it.
 - `vendor/house-style/`, `server/vendor/` and `web/vendor/` are generated
   copies. Never edit them; `npm run house-style:sync` refreshes the first.
+- The root `node_modules/ajv` is version 6, ESLint's own. The server's ajv 8 is
+  in `server/node_modules`.
+- To check what reaches the log, preload a file, not a `data:` address: that
+  puts the thrown text into the stack's frame and looks like a leak.
 
 ## Hard rules
 

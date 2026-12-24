@@ -1,8 +1,11 @@
 ---
 title: A job stopped by the schema's time limit has no word of its own
 created: 2026-12-24
-status: open
+status: promoted
 ---
+
+Promoted on 2026-12-24 to [task 42](../briefs/todo/42-two-more-failures-are-kept-under-the-right-word.md) and [task
+43](../briefs/blocked/43-recent-calls-names-a-schema-that-took-too-long.md) (waits for its drawing).
 
 A job that fails as `slow-schema` is recorded as `wrong-format`, so Recent calls shows "Wrong format" for it. The
 runner records every format failure but `bad-schema` under that word (`server/src/features/queue/runner.ts`), and the

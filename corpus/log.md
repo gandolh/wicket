@@ -525,3 +525,21 @@ the same. [Task 40](briefs/done/40-the-docs-build-takes-domutils-through-a-layer
 ## [2026-12-24] done | Task 40: the docs build takes `domutils` 4.1 through a small layer of our own
 
 `docs-site/vendor/domutils-compat/` stands in for `domutils`: the fixed 4.1.2 plus the seven names its older callers still use. Both audits of `docs-site/` go from 33 high to 0, `npm ls domutils` shows every user on the folder, and the 62 built files are byte for byte the same. The root lockfile and the image don't change. It goes when the packages above ask for 4.1 themselves. Nothing to deploy on its own. See [the brief](briefs/done/40-the-docs-build-takes-domutils-through-a-layer-of-our-own.md) and [decisions-docs-site.md](wiki/decisions-docs-site.md).
+
+## [2026-12-24] todo | Tasks 41 to 45 filed: the open todos become briefs
+
+The owner had the Backlog's open todos read on 2026-12-24 and asked for every item to be built, with two rules: stored
+data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
+code before it became a brief. Nothing was built.
+
+- [Task 41](briefs/todo/41-a-reason-the-page-does-not-know-shows-failed-alone.md), A reason the page doesn't know
+  shows Failed alone: an open queue page keeps its records when the server knows a newer failure word.
+- [Task 42](briefs/todo/42-two-more-failures-are-kept-under-the-right-word.md), Two more failures are kept under the
+  right word: a schema stopped at its time limit is kept as slow-schema, and a cloud body of null as bad-answer.
+- [Task 43](briefs/blocked/43-recent-calls-names-a-schema-that-took-too-long.md), waits for its drawing, Recent calls
+  names a schema that took too long: a call stopped by the schema's time limit says Slow schema in Recent calls.
+- [Task 44](briefs/blocked/44-a-long-row-keeps-its-failure-word-on-the-line.md), waits for its drawing, A long row
+  keeps its failure word on the line: Recent calls gives up some space between its columns so the failure word stays
+  beside Failed.
+- [Task 45](briefs/todo/45-the-polling-hook-loses-a-line-that-does-nothing.md), The polling hook loses a line that
+  does nothing: the queue page's polling no longer clears a timer that a hidden tab ignores anyway.
