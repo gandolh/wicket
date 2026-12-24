@@ -62,3 +62,29 @@ All settled. None is open.
 - Every config of the model gives its recorded result, and `server/src/features/queue/queue.replay.test.ts` passes
   unchanged.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-24)
+
+The page reads the records with its own version of the schema (`web/src/api.ts`): a failure word that it doesn't know
+becomes `null`, so the row says "Failed" alone and the other rows stay. The shared schema, the server and the stored
+records are unchanged.
+
+Only a word is let through. A record with no `reason` at all, an unknown outcome or a missing field still fails the
+whole answer, so the schema takes any other string as `null` instead of catching every error of the field. A plain
+`.catch(null)` would have let a missing `reason` through.
+
+Tests in `web/src/api.test.ts`: the answer with a known word, an unknown one and `null` failed whole before the change.
+Three rules were broken once each and a test failed for each: catching everything, letting an unknown outcome through,
+and reading every word as none.
+
+Walked in Chromium with a server that starts to send an unknown word while the page is open:
+
+| The page | Recent calls after two more calls |
+|---|---|
+| before | Failed Quota, OK (the two new calls never show) |
+| now | OK, Failed, Failed Quota, OK |
+
+The checked model gave every recorded result, the replay passes unchanged, and `npm run check` exits 0. Not run:
+Safari, Firefox, the image build.
+
+Owner step: `node cli.ts wicket deploy` from vps-deploy, the web build only.

@@ -56,3 +56,40 @@ describe("a request that gets no answer", () => {
     expect(outcome.name).toBe("AbortError");
   });
 });
+
+describe("the records' answer", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const failed = {
+    id: 1,
+    app: "app",
+    ticket: 40,
+    model: "gpt-oss:120b",
+    outcome: "failed",
+    reason: "quota",
+    queuedAt: 1_000,
+    startedAt: 2_000,
+    finishedAt: 5_000,
+    waitMs: 1_000,
+    runMs: 3_000,
+  };
+
+  function answerWith(...records: object[]) {
+    vi.stubGlobal("fetch", () => Promise.resolve(Response.json({ records, counts: { day: [], week: [] } })));
+  }
+
+  it("reads a reason the page doesn't know as none, and keeps every other record", async () => {
+    answerWith(failed, { ...failed, id: 2, reason: "a-word-of-tomorrow" }, { ...failed, id: 3, reason: null });
+    const { records } = await fetchRecords();
+    expect(records).toEqual([failed, { ...failed, id: 2, reason: null }, { ...failed, id: 3, reason: null }]);
+  });
+
+  it.each([
+    ["an outcome the page doesn't know", { ...failed, outcome: "a-word-of-tomorrow" }],
+    ["no reason at all", { ...failed, reason: undefined }],
+    ["no ticket", { ...failed, ticket: undefined }],
+  ])("is refused whole when a record has %s", async (_name, record) => {
+    answerWith(failed, record);
+    await expect(fetchRecords()).rejects.toMatchObject({ name: "ZodError" });
+  });
+});

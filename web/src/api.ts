@@ -2,6 +2,7 @@ import {
   clearResponseSchema,
   forceCloseResponseSchema,
   queueResponseSchema,
+  recordSchema,
   recordsResponseSchema,
   type ClearResponse,
   type ForceCloseRequest,
@@ -12,6 +13,14 @@ import {
 import { API_BASE } from "./base";
 
 const TIME_LIMIT_MS = 10_000;
+
+/**
+ * A newer server may send a failure word that this page doesn't know: the record then has none, and the list stays.
+ * `app` only lends its plain string, because zod isn't one of the page's own packages.
+ */
+const unknownReason = recordSchema.shape.app.transform(() => null);
+const pageRecordSchema = recordSchema.extend({ reason: recordSchema.shape.reason.or(unknownReason) });
+const pageRecordsSchema = recordsResponseSchema.extend({ records: pageRecordSchema.array() });
 
 class Unauthorized extends Error {
   override readonly name = "Unauthorized";
@@ -54,7 +63,7 @@ export function fetchQueue(signal?: AbortSignal): Promise<QueueResponse> {
 }
 
 export function fetchRecords(signal?: AbortSignal): Promise<RecordsResponse> {
-  return request("GET", "/v1/records?limit=50", (v) => recordsResponseSchema.parse(v), signal);
+  return request("GET", "/v1/records?limit=50", (v) => pageRecordsSchema.parse(v), signal);
 }
 
 export function forceClose(id: string): Promise<ForceCloseResponse> {
