@@ -541,7 +541,7 @@ code before it became a brief. Nothing was built.
 - [Task 44](briefs/blocked/44-a-long-row-keeps-its-failure-word-on-the-line.md), waits for its drawing, A long row
   keeps its failure word on the line: Recent calls gives up some space between its columns so the failure word stays
   beside Failed.
-- [Task 45](briefs/todo/45-the-polling-hook-loses-a-line-that-does-nothing.md), The polling hook loses a line that
+- [Task 45](briefs/done/45-the-polling-hook-loses-a-line-that-does-nothing.md), The polling hook loses a line that
   does nothing: the queue page's polling no longer clears a timer that a hidden tab ignores anyway.
 
 ## [2026-12-24] done | Task 41: a reason the page doesn't know shows Failed alone
@@ -551,3 +551,7 @@ An open queue page keeps its list of calls when the server sends a failure word 
 ## [2026-12-24] done | Task 42: two more failures are kept under the right word
 
 A call whose schema is stopped at its time limit is kept as `slow-schema`, and a cloud body of `null` as `bad-answer`. The list has ten words. Recent calls still says "Wrong format" for the new one, until task 43's drawing. Rows kept before stay as they are, with no migration. `wiki/api.md` says when each word is used. The checked model gave every recorded result and is unchanged. Owner step: `node cli.ts wicket all` from vps-deploy; a page that was open before it needs one reload. See [the brief](briefs/done/42-two-more-failures-are-kept-under-the-right-word.md) and [decisions-server.md](wiki/decisions-server.md).
+
+## [2026-12-25] done | Task 45: the polling hook loses a line that does nothing
+
+`usePolling` no longer clears its timer when the tab hides, because the timer's own step asks nothing in a hidden tab. Nothing changes on the page: a minute behind another tab gave no request, and both requests came at once on return. The tests are unchanged. No test holds the `clearTimeout` at the start of `tick`, which is what keeps two chains of polls from running. Owner step: `node cli.ts wicket deploy` from vps-deploy, the web build only. See [the brief](briefs/done/45-the-polling-hook-loses-a-line-that-does-nothing.md).

@@ -53,3 +53,21 @@ All settled. None is open.
 - In a browser: hide the tab for a minute, and the API's log shows no request in that minute and one at once on
   return.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-25)
+
+The line is out of `web/src/usePolling.ts`, and the hook's five tests pass with their file unchanged. The rule that is
+left was broken twice, and "asks nothing while the tab is hidden, and at once when it is back" failed both times: once
+with `tick` asking in a hidden tab, once with nothing asked on return.
+
+Walked in Chromium with the tab really behind another one (`document.hidden` true, no faked state): in 60 seconds the
+API's log shows no request, and the queue and the records were both asked at once on return. After a look away of 0.7
+seconds, shorter than the 2 seconds between two polls, the page went on at one poll every 2 seconds.
+
+**No test holds the `clearTimeout(timer)` at the start of `tick`.** Without it, a refresh or a return to the tab between
+two polls starts a second chain, and the page asks twice as often. A refresh had that gap before this task too. Tried
+with a throwaway test and not added, because the test file was not this task's to change.
+
+`npm run check` exits 0. `usePolling.ts` isn't covered by the checked model. Not run: Safari, Firefox, the image build.
+
+Owner step: `node cli.ts wicket deploy` from vps-deploy, the web build only.

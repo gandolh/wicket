@@ -36,7 +36,6 @@ export function usePolling<T>(load: (signal: AbortSignal) => Promise<T>, everyMs
 
     const onVisibility = () => {
       if (!document.hidden) void tick();
-      else clearTimeout(timer);
     };
     document.addEventListener("visibilitychange", onVisibility);
     void tick();

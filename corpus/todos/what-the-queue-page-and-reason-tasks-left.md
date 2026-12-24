@@ -9,7 +9,7 @@ tags: [server, web]
 
 Promoted on 2026-12-24 to [task 41](../briefs/done/41-a-reason-the-page-does-not-know-shows-failed-alone.md), [task
 44](../briefs/blocked/44-a-long-row-keeps-its-failure-word-on-the-line.md) (waits for its drawing) and [task
-45](../briefs/todo/45-the-polling-hook-loses-a-line-that-does-nothing.md).
+45](../briefs/done/45-the-polling-hook-loses-a-line-that-does-nothing.md).
 
 Seen by the builder of tasks 37 and 38. None of it was changed.
 
