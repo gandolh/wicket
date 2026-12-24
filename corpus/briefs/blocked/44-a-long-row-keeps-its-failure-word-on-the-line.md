@@ -19,6 +19,9 @@ a run of
 some minutes, it drops under "Failed" in the same cell. The approved drawing had short rows only, so nobody has said
 yes to that.
 
+The drawing of 2026-12-24 showed more: at 1280 px, with a wait of over a minute in one row and times written with "PM",
+the table is 21 px wider than its card, so "Wrong format" is cut at the card's edge.
+
 `Outcome` (`web/src/QueueView.tsx:48`) lets the line break only between the two words, and the last cell at line 229
 may wrap.
 The builder of brief 38 did that because the row ran 6 px out of its card at 1280 px with "Wrong format". The table
@@ -32,7 +35,8 @@ Recent calls at 1280 px with four rows: yesterday's date and "2 min 00 s" with "
 error", an OK call of today, and one that never started. Two pictures side by side:
 
 - today, with the word under "Failed" in the two long rows;
-- proposed, with 12 px beside each cell, and every word on its line.
+- proposed, with 12 px beside each cell: nothing is cut, "Failed Cloud error" stands on one line, and only the longest
+  row, with a wait of over a minute, still has its word under "Failed".
 
 ## Decisions
 
@@ -40,7 +44,7 @@ All settled. None is open.
 
 - **The narrower space, not another layout.** It gives back about 56 px over seven columns, and 6 px were missing. No
   column goes
-  away and no text gets smaller.
+  away and no text gets smaller. In the longest row 4 px or more are still missing, and there the word goes under "Failed".
 - **It applies up to the card width where the longest row fits with 16 px.** The builder measures that width with the
   longest word
   of `FAILURE_LABELS`, "10 h 00 min" in Ran and a date with a two-digit day, and writes it in the class.
@@ -63,7 +67,7 @@ All settled. None is open.
 
 ## Acceptance
 
-- At 1280 px the four rows of the drawing look like it.
+- At 1280 px the four rows of the drawing look like it: no word is cut, in the longest row either.
 - From 320 to 1400 px no row runs out of its card.
 - The tests in `web/src/QueueView.test.tsx` pass unchanged.
 - `npm run check` exits 0.
