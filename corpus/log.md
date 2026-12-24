@@ -506,3 +506,8 @@ A failed call's record keeps one word of a closed list of nine (`FAILURE_REASONS
 ## [2026-12-24] done | The schema check: a time limit, 2020-12 and async schemas, frames in the log
 
 An app's JSON schema is compiled and checked through one helper with a limit of 1 second each; past it the job fails as `slow-schema`, with no second call. A schema that says it is 2020-12, as `z.toJSONSchema()` of zod writes, is accepted, and an async one (`$async`) is refused as `bad-schema`. The log line of an uncaught error carries the stack's frames, never the message. In Recent calls a `slow-schema` failure reads "Wrong format". The queue and the runner are unchanged. Owner step: `node cli.ts wicket server` from vps-deploy.
+
+## [2026-12-24] todo | A job stopped by the schema's time limit has no word of its own
+
+A `slow-schema` failure is recorded as `wrong-format`, so Recent calls shows "Wrong format" for it.
+[Todo](todos/a-job-stopped-by-the-schema-time-limit-has-no-word-of-its-own.md).
