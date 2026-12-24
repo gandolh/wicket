@@ -5,7 +5,7 @@ status: promoted
 ---
 
 Promoted on 2026-12-24 to [task 42](../briefs/done/42-two-more-failures-are-kept-under-the-right-word.md) and [task
-43](../briefs/blocked/43-recent-calls-names-a-schema-that-took-too-long.md) (waits for its drawing).
+43](../briefs/todo/43-recent-calls-names-a-schema-that-took-too-long.md) (drawing approved).
 
 A job that fails as `slow-schema` is recorded as `wrong-format`, so Recent calls shows "Wrong format" for it. The
 runner records every format failure but `bad-schema` under that word (`server/src/features/queue/runner.ts`), and the

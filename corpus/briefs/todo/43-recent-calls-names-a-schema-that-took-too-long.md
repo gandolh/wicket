@@ -1,6 +1,7 @@
 # Task 43: Recent calls names a schema that took too long
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** design/43-recent-calls-names-a-schema-that-took-too-long/, approved 2026-12-25. Where a number here and
+the drawing differ, the drawing wins.
 
 **Depends on:** 42.
 
@@ -54,6 +55,8 @@ All settled. None is open.
 
 ## Acceptance
 
+- The built page or window is captured beside the pictures in
+  `design/43-recent-calls-names-a-schema-that-took-too-long/`, and the outcome names every difference.
 - A call that ends as `slow-schema` shows "Failed Slow schema" in the table and in the narrow list.
 - The captures at 1280 px and 390 px look like the drawing.
 - `npm run check` exits 0.

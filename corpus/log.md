@@ -536,9 +536,9 @@ code before it became a brief. Nothing was built.
   shows Failed alone: an open queue page keeps its records when the server knows a newer failure word.
 - [Task 42](briefs/done/42-two-more-failures-are-kept-under-the-right-word.md), Two more failures are kept under the
   right word: a schema stopped at its time limit is kept as slow-schema, and a cloud body of null as bad-answer.
-- [Task 43](briefs/blocked/43-recent-calls-names-a-schema-that-took-too-long.md), waits for its drawing, Recent calls
+- [Task 43](briefs/todo/43-recent-calls-names-a-schema-that-took-too-long.md), waits for its drawing, Recent calls
   names a schema that took too long: a call stopped by the schema's time limit says Slow schema in Recent calls.
-- [Task 44](briefs/blocked/44-a-long-row-keeps-its-failure-word-on-the-line.md), waits for its drawing, A long row
+- [Task 44](briefs/todo/44-a-long-row-keeps-its-failure-word-on-the-line.md), waits for its drawing, A long row
   keeps its failure word on the line: Recent calls gives up some space between its columns so the failure word stays
   beside Failed.
 - [Task 45](briefs/done/45-the-polling-hook-loses-a-line-that-does-nothing.md), The polling hook loses a line that
@@ -555,3 +555,13 @@ A call whose schema is stopped at its time limit is kept as `slow-schema`, and a
 ## [2026-12-25] done | Task 45: the polling hook loses a line that does nothing
 
 `usePolling` no longer clears its timer when the tab hides, because the timer's own step asks nothing in a hidden tab. Nothing changes on the page: a minute behind another tab gave no request, and both requests came at once on return. The tests are unchanged. No test holds the `clearTimeout` at the start of `tick`, which is what keeps two chains of polls from running. Owner step: `node cli.ts wicket deploy` from vps-deploy, the web build only. See [the brief](briefs/done/45-the-polling-hook-loses-a-line-that-does-nothing.md).
+
+## [2026-12-25] unblocked | Task 43: the owner's yes to the drawing
+
+[Task 43](briefs/todo/43-recent-calls-names-a-schema-that-took-too-long.md) is free to build. The pictures and their
+README are in `design/43-recent-calls-names-a-schema-that-took-too-long/`. Moved from `blocked/` to `todo/`.
+
+## [2026-12-25] unblocked | Task 44: the owner's yes to the drawing
+
+[Task 44](briefs/todo/44-a-long-row-keeps-its-failure-word-on-the-line.md) is free to build. The pictures and their
+README are in `design/44-a-long-row-keeps-its-failure-word-on-the-line/`. Moved from `blocked/` to `todo/`.

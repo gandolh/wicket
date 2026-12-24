@@ -8,7 +8,7 @@ tags: [server, web]
 # What the queue page and reason tasks left
 
 Promoted on 2026-12-24 to [task 41](../briefs/done/41-a-reason-the-page-does-not-know-shows-failed-alone.md), [task
-44](../briefs/blocked/44-a-long-row-keeps-its-failure-word-on-the-line.md) (waits for its drawing) and [task
+44](../briefs/todo/44-a-long-row-keeps-its-failure-word-on-the-line.md) (drawing approved) and [task
 45](../briefs/done/45-the-polling-hook-loses-a-line-that-does-nothing.md).
 
 Seen by the builder of tasks 37 and 38. None of it was changed.

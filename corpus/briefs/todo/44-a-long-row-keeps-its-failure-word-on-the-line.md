@@ -1,6 +1,7 @@
 # Task 44: A long row keeps its failure word on the line
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** design/44-a-long-row-keeps-its-failure-word-on-the-line/, approved 2026-12-25. Where a number here and
+the drawing differ, the drawing wins.
 
 **Depends on:** 43, which may bring the longest word.
 
@@ -67,6 +68,8 @@ All settled. None is open.
 
 ## Acceptance
 
+- The built page or window is captured beside the pictures in
+  `design/44-a-long-row-keeps-its-failure-word-on-the-line/`, and the outcome names every difference.
 - At 1280 px the four rows of the drawing look like it: no word is cut, in the longest row either.
 - From 320 to 1400 px no row runs out of its card.
 - The tests in `web/src/QueueView.test.tsx` pass unchanged.
