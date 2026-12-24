@@ -1,5 +1,7 @@
+import { Script } from "node:vm";
 import type { Format, Message } from "@wicket/shared";
 import { Ajv, type ErrorObject, type ValidateFunction } from "ajv";
+import { Ajv2020 } from "ajv/dist/2020.js";
 
 export type CheckedFormat = Exclude<Format, "plain">;
 
@@ -87,20 +89,46 @@ function checker(format: CheckedFormat): (answer: string) => Checked {
     }
     if (validate === undefined) {
       if (typeof value !== "object" || value === null) return { ok: false, mismatch: NOT_OBJECT };
-    } else if (!validate(value)) {
+    } else if (!limited(() => validate(value))) {
       return { ok: false, mismatch: schemaMismatch(validate.errors ?? [], names) };
     }
     return { ok: true, text: JSON.stringify(value) };
   };
 }
 
-function compile(schema: Record<string, unknown>): ValidateFunction {
-  const ajv = new Ajv({ strict: false, allErrors: true, logger: false });
+const CHECK_TIMEOUT_MS = 1000;
+
+const CALL = new Script("run()");
+
+/** Compiling and checking run the app's schema on the server's one thread, so each is stopped after a second. */
+function limited<T>(run: () => T): T {
   try {
-    return ajv.compile(schema);
-  } catch {
-    throw new FormatFailure("bad-schema", "the format is not a JSON schema Wicket can check");
+    return CALL.runInNewContext({ run }, { timeout: CHECK_TIMEOUT_MS, displayErrors: false }) as T;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ERR_SCRIPT_EXECUTION_TIMEOUT") throw error;
+    throw new FormatFailure("slow-schema", "checking the answer against the schema took too long");
   }
+}
+
+const DRAFT_2020 = /^https:\/\/json-schema\.org\/draft\/2020-12\/schema#?$/;
+
+function compile(schema: Record<string, unknown>): ValidateFunction {
+  const { $schema } = schema;
+  const Dialect = typeof $schema === "string" && DRAFT_2020.test($schema) ? Ajv2020 : Ajv;
+  let validate: ValidateFunction;
+  try {
+    validate = limited(() => new Dialect({ strict: false, allErrors: true, logger: false }).compile(schema));
+  } catch (error) {
+    if (error instanceof FormatFailure) throw error;
+    throw badSchema();
+  }
+  // An async schema compiles to a function that returns a promise, which would read as a match.
+  if ("$async" in validate) throw badSchema();
+  return validate;
+}
+
+function badSchema(): FormatFailure {
+  return new FormatFailure("bad-schema", "the format is not a JSON schema Wicket can check");
 }
 
 function schemaMismatch(errors: ErrorObject[], names: ReadonlySet<string>): Mismatch {

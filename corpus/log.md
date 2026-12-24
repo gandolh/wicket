@@ -502,3 +502,7 @@ A failed call's record keeps one word of a closed list of nine (`FAILURE_REASONS
 ## [2026-12-24] done | Task 39: the docs site's parse5 moves past its advisory
 
 `parse5` is 8.1.1 in `docs-site/`, by an override under `cheerio` and `hast-util-raw` updated to 9.2.2 in the lockfile. Forcing `parse5` 8 under `hast-util-raw` 9.1.0 dropped text at the end of a raw HTML fragment while the build stayed green, so that override was not kept. The audit now names `domutils` alone. Owner step: `node cli.ts wicket-docs deploy` from vps-deploy. See [the brief](briefs/done/39-the-docs-sites-parse5-moves-past-its-advisory.md).
+
+## [2026-12-24] done | The schema check: a time limit, 2020-12 and async schemas, frames in the log
+
+An app's JSON schema is compiled and checked through one helper with a limit of 1 second each; past it the job fails as `slow-schema`, with no second call. A schema that says it is 2020-12, as `z.toJSONSchema()` of zod writes, is accepted, and an async one (`$async`) is refused as `bad-schema`. The log line of an uncaught error carries the stack's frames, never the message. In Recent calls a `slow-schema` failure reads "Wrong format". The queue and the runner are unchanged. Owner step: `node cli.ts wicket server` from vps-deploy.

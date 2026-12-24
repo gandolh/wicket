@@ -1,6 +1,6 @@
 ---
 summary: How a job reaches the model, as built 2026-11-04 and made cloud only the same day (brief 08). Ollama Cloud only, no model on the box; the settings and their defaults (gpt-oss:120b, 120 s); what counts as a failure (no key, unreachable, a timeout, anything but 2xx, a bad body, reasoning and no answer) and that it fails the job with the reason; how a cancel is told from a timeout; what the caller's error and the log say (never the prompt); running with no key; how it was tested (stub servers); the format check and its retry (2026-11-24); the opt-in live check of format against the cloud, result pending.
-updated: 2026-11-24
+updated: 2026-12-24
 ---
 
 # Providers
@@ -101,9 +101,10 @@ connection close.
 - The log gets one line per failure, with a status code or a kind and never
   Ollama's text, which could in principle quote the prompt. The kinds the
   runner names: `timeout`, `unreachable`, `bad-body`, `error-body`, `empty`,
-  `thinking-only` (as "the cloud failed (<kind>)"), and `format_mismatch`
-  and `bad-schema` (as "a job failed (<kind>)": the cloud answered, the
-  format failed).
+  `thinking-only` (as "the cloud failed (<kind>)"), and `format_mismatch`,
+  `bad-schema` and `slow-schema` (as "a job failed (<kind>)": the format
+  failed). `slow-schema` is a compile or a check of the caller's schema
+  stopped after 1 second.
 
 ## How it was tested (2026-11-04)
 

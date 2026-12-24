@@ -1,5 +1,6 @@
 import type { Message } from "@wicket/shared";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { answerInFormat, FormatFailure, isChecked, type Ask, type CheckedFormat } from "./format.js";
 
 const ASKED: Message[] = [{ role: "user", content: "the listing" }];
@@ -184,5 +185,63 @@ describe("a JSON schema", () => {
     expect(error.kind).toBe("bad-schema");
     expect(error.message).toBe("the format is not a JSON schema Wicket can check");
     expect(ask.sent).toHaveLength(0);
+  });
+});
+
+describe("a schema that needs care", () => {
+  const flagged: [string, unknown][] = [
+    ["$async: true", true],
+    ["$async: 1", 1],
+  ];
+  for (const [name, $async] of flagged) {
+    it(`refuses a schema with ${name}, asking nothing`, async () => {
+      const ask = asker('{"b": 1}', '{"b": 1}');
+      const error = await failure({ $async, type: "object", required: ["a"] }, ask);
+      expect(error.kind).toBe("bad-schema");
+      expect(ask.sent).toHaveLength(0);
+    });
+  }
+
+  it("ends a check that runs past a second as slow-schema, asking once", async () => {
+    const slow = { type: "string", pattern: "^(a+)+$" };
+    const answer = JSON.stringify(`${"a".repeat(40)}!`);
+    const ask = asker(answer, answer);
+    const began = performance.now();
+    const error = await failure(slow, ask);
+    expect(performance.now() - began).toBeLessThan(3000);
+    expect(error.kind).toBe("slow-schema");
+    expect(error.message).toBe("checking the answer against the schema took too long");
+    expect(ask.sent).toHaveLength(1);
+  });
+
+  it("ends a compile that runs past a second as slow-schema, not bad-schema", async () => {
+    const names = Array.from({ length: 20_000 }, (_, i) => `p${i}`);
+    const wide = { type: "object", properties: Object.fromEntries(names.map((n) => [n, { type: "string" }])) };
+    const ask = asker();
+    const error = await failure(wide, ask);
+    expect(error.kind).toBe("slow-schema");
+    expect(ask.sent).toHaveLength(0);
+  });
+
+  it("lets an error thrown while checking come out unchanged", async () => {
+    const endless = { $ref: "#" };
+    const thrown = await answerInFormat(endless, ASKED, asker("{}")).catch((e: unknown) => e);
+    expect(thrown).toBeInstanceOf(RangeError);
+  });
+
+  it("takes a schema zod makes, and asks again after a wrong answer", async () => {
+    const made = z.toJSONSchema(z.object({ rooms: z.int(), contact: z.email() }));
+    const ask = asker('{"rooms": "two", "contact": "a@example.com"}', '{"rooms": 2, "contact": "a@example.com"}');
+    await expect(answerInFormat(made, ASKED, ask)).resolves.toBe('{"rooms":2,"contact":"a@example.com"}');
+    expect(last(ask, 1).content).toContain("/rooms must be integer");
+  });
+
+  it("reads a 2020-12 schema by its own rules", async () => {
+    const pair = {
+      $schema: "https://json-schema.org/draft/2020-12/schema",
+      type: "array",
+      prefixItems: [{ type: "integer" }],
+    };
+    await expect(answerInFormat(pair, ASKED, asker('["x"]', "[1]"))).resolves.toBe("[1]");
   });
 });

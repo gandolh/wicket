@@ -12,6 +12,7 @@ import {
   WEB_DIST,
   type Config,
 } from "./config.js";
+import { uncaughtFields } from "./lib/uncaught.js";
 
 const envFile = loadEnvFile();
 
@@ -48,11 +49,7 @@ app.log.info(
 );
 
 closeWithGrace({ delay: SHUTDOWN_DELAY_MS, logger: app.log }, async ({ signal, err }) => {
-  if (err)
-    app.log.error(
-      { err: { name: err.name, code: (err as NodeJS.ErrnoException).code } },
-      "closing on an uncaught error",
-    );
+  if (err) app.log.error({ err: uncaughtFields(err) }, "closing on an uncaught error");
   else app.log.info(`closing on ${signal ?? "exit"}`);
   await app.close();
 });

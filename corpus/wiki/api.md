@@ -38,8 +38,12 @@ token that names the app).
     Nothing is added or checked, and no `format` goes to Ollama.
   - `"json"`: a JSON object or array.
   - A JSON schema (an object): JSON that matches it. It is read as ajv 8
-    reads it by default (draft-07, unknown keywords ignored). A schema ajv
-    can't compile fails the job at once, before any call.
+    reads it by default (draft-07, unknown keywords ignored). A schema whose
+    `$schema` is the 2020-12 address, as zod's `z.toJSONSchema()` writes, is
+    accepted and read by that draft's rules. A schema ajv can't compile, or
+    an async one (`$async`), fails the job at once, before any call.
+    Compiling the schema and each check of an answer may take 1 second at
+    most; past that the job ends `failed` and the model isn't asked again.
 
   For `"json"` and a schema, Wicket adds one system message at the end of the
   conversation asking for JSON only (with the schema, when there is one), and
@@ -75,7 +79,9 @@ token that names the app).
   JSON object or array after one retry", or "the model's answer did not match
   the schema after one retry: /rooms (type)", the first schema error's path
   and keyword (a key the schema doesn't name shows as `*`); a schema that
-  can't be compiled, "the format is not a JSON schema Wicket can check". On
+  can't be compiled or is async, "the format is not a JSON schema Wicket can
+  check"; a compile or a check past its second (`slow-schema` in the log),
+  "checking the answer against the schema took too long". On
   `cancelled`, a short reason: cancelled by the caller, force closed,
   cleared, or the server restarted.
 
@@ -138,7 +144,7 @@ token that names the app).
   `quota` (the cloud answered 429), `time-limit`, `unreachable`,
   `cloud-error` (any other status outside 200 to 299), `bad-answer` (not JSON,
   an error in the body, reasoning only, or empty), `wrong-format` (after the
-  second try), `bad-schema`, `no-key`, or `unexpected`. A failure kept before
+  second try, or a schema stopped at its time limit), `bad-schema`, `no-key`, or `unexpected`. A failure kept before
   that day has `null`. A job's own `error` doesn't carry the word.
 - The two admin POSTs refuse a browser that says it came from another site
   (403 `cross_site`), before the body is read as valid or not.
