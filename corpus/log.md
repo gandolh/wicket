@@ -573,3 +573,8 @@ A call stopped because its schema took more than a second to check says "Failed 
 ## [2026-12-25] done | Task 44: a long row keeps its failure word on the line
 
 The cells of Recent calls take 12 px of side space in every card under 796 px, the measured width at which the longest row fits with 16. No card is wider than 789 px today. From 1200 px up no row is cut, and the built page matches the approved picture. In windows of 670 to 748 and 1054 to 1132 px a long row still runs out of its card, as before: the narrow list would have to start earlier there, which needs a drawing. Owner step: `node cli.ts wicket deploy` from vps-deploy, the web build only. See [the brief](briefs/done/44-a-long-row-keeps-its-failure-word-on-the-line.md).
+
+## [2026-12-25] todo | A long row of Recent calls is still cut in two ranges of window width
+
+What task 44 left, with the width at which the table would have to start. It needs a drawing first. See
+[the todo](todos/a-long-row-is-cut-in-two-window-widths.md).
