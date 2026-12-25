@@ -536,7 +536,7 @@ code before it became a brief. Nothing was built.
   shows Failed alone: an open queue page keeps its records when the server knows a newer failure word.
 - [Task 42](briefs/done/42-two-more-failures-are-kept-under-the-right-word.md), Two more failures are kept under the
   right word: a schema stopped at its time limit is kept as slow-schema, and a cloud body of null as bad-answer.
-- [Task 43](briefs/todo/43-recent-calls-names-a-schema-that-took-too-long.md), waits for its drawing, Recent calls
+- [Task 43](briefs/done/43-recent-calls-names-a-schema-that-took-too-long.md), waits for its drawing, Recent calls
   names a schema that took too long: a call stopped by the schema's time limit says Slow schema in Recent calls.
 - [Task 44](briefs/todo/44-a-long-row-keeps-its-failure-word-on-the-line.md), waits for its drawing, A long row
   keeps its failure word on the line: Recent calls gives up some space between its columns so the failure word stays
@@ -558,10 +558,14 @@ A call whose schema is stopped at its time limit is kept as `slow-schema`, and a
 
 ## [2026-12-25] unblocked | Task 43: the owner's yes to the drawing
 
-[Task 43](briefs/todo/43-recent-calls-names-a-schema-that-took-too-long.md) is free to build. The pictures and their
+[Task 43](briefs/done/43-recent-calls-names-a-schema-that-took-too-long.md) is free to build. The pictures and their
 README are in `design/43-recent-calls-names-a-schema-that-took-too-long/`. Moved from `blocked/` to `todo/`.
 
 ## [2026-12-25] unblocked | Task 44: the owner's yes to the drawing
 
 [Task 44](briefs/todo/44-a-long-row-keeps-its-failure-word-on-the-line.md) is free to build. The pictures and their
 README are in `design/44-a-long-row-keeps-its-failure-word-on-the-line/`. Moved from `blocked/` to `todo/`.
+
+## [2026-12-25] done | Task 43: Recent calls names a schema that took too long
+
+A call stopped because its schema took more than a second to check says "Failed Slow schema" in Recent calls, where it said "Failed Wrong format". One label; nothing is stored or read differently, and a slow schema kept before task 42 still says "Wrong format". The built page matches the approved pictures at 1280 and at 390 px. Owner step: `node cli.ts wicket deploy` from vps-deploy, the web build only; the word is seen once task 42's server is out too. See [the brief](briefs/done/43-recent-calls-names-a-schema-that-took-too-long.md).

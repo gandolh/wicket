@@ -172,7 +172,7 @@ export const FAILURE_LABELS: Record<FailureReason, string> = {
   "bad-answer": "Bad answer",
   "wrong-format": "Wrong format",
   "bad-schema": "Bad schema",
-  "slow-schema": "Wrong format",
+  "slow-schema": "Slow schema",
   "no-key": "No key",
   unexpected: "Unexpected",
 };

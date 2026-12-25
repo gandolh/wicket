@@ -97,6 +97,7 @@ already, so a database set back to schema 4 for the server before can come forwa
 ([brief 38](../briefs/done/38-a-failed-call-says-why-in-one-word.md)).
 
 `slow-schema` came later the same day, with no migration, and a `null` body moved from `unexpected` to `bad-answer`.
-Rows kept before stay as they are: nothing in them says which of the two they were. The page says "Wrong format" for
-the new word until a text of its own is drawn, and a page that doesn't know a word says "Failed" alone
-([brief 42](../briefs/done/42-two-more-failures-are-kept-under-the-right-word.md)).
+Rows kept before stay as they are: nothing in them says which of the two they were. The page says "Slow schema" for
+the new word since 2026-12-25, and a page that doesn't know a word says "Failed" alone
+([brief 42](../briefs/done/42-two-more-failures-are-kept-under-the-right-word.md),
+[brief 43](../briefs/done/43-recent-calls-names-a-schema-that-took-too-long.md)).
