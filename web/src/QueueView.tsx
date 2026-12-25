@@ -203,7 +203,7 @@ export function RecordsTable({ records, now }: { records: RecordView[]; now: num
   if (records.length === 0) return <EmptyRow>No calls yet.</EmptyRow>;
   return (
     <div className="@container">
-      <Table className="hidden @min-[620px]:block @max-[675px]:[&_td]:px-3 @max-[675px]:[&_th]:px-3">
+      <Table className="hidden @min-[620px]:block @max-[796px]:[&_td]:px-3 @max-[796px]:[&_th]:px-3">
         <thead>
           <tr>
             <Th>Finished</Th>

@@ -538,7 +538,7 @@ code before it became a brief. Nothing was built.
   right word: a schema stopped at its time limit is kept as slow-schema, and a cloud body of null as bad-answer.
 - [Task 43](briefs/done/43-recent-calls-names-a-schema-that-took-too-long.md), waits for its drawing, Recent calls
   names a schema that took too long: a call stopped by the schema's time limit says Slow schema in Recent calls.
-- [Task 44](briefs/todo/44-a-long-row-keeps-its-failure-word-on-the-line.md), waits for its drawing, A long row
+- [Task 44](briefs/done/44-a-long-row-keeps-its-failure-word-on-the-line.md), waits for its drawing, A long row
   keeps its failure word on the line: Recent calls gives up some space between its columns so the failure word stays
   beside Failed.
 - [Task 45](briefs/done/45-the-polling-hook-loses-a-line-that-does-nothing.md), The polling hook loses a line that
@@ -563,9 +563,13 @@ README are in `design/43-recent-calls-names-a-schema-that-took-too-long/`. Moved
 
 ## [2026-12-25] unblocked | Task 44: the owner's yes to the drawing
 
-[Task 44](briefs/todo/44-a-long-row-keeps-its-failure-word-on-the-line.md) is free to build. The pictures and their
+[Task 44](briefs/done/44-a-long-row-keeps-its-failure-word-on-the-line.md) is free to build. The pictures and their
 README are in `design/44-a-long-row-keeps-its-failure-word-on-the-line/`. Moved from `blocked/` to `todo/`.
 
 ## [2026-12-25] done | Task 43: Recent calls names a schema that took too long
 
 A call stopped because its schema took more than a second to check says "Failed Slow schema" in Recent calls, where it said "Failed Wrong format". One label; nothing is stored or read differently, and a slow schema kept before task 42 still says "Wrong format". The built page matches the approved pictures at 1280 and at 390 px. Owner step: `node cli.ts wicket deploy` from vps-deploy, the web build only; the word is seen once task 42's server is out too. See [the brief](briefs/done/43-recent-calls-names-a-schema-that-took-too-long.md).
+
+## [2026-12-25] done | Task 44: a long row keeps its failure word on the line
+
+The cells of Recent calls take 12 px of side space in every card under 796 px, the measured width at which the longest row fits with 16. No card is wider than 789 px today. From 1200 px up no row is cut, and the built page matches the approved picture. In windows of 670 to 748 and 1054 to 1132 px a long row still runs out of its card, as before: the narrow list would have to start earlier there, which needs a drawing. Owner step: `node cli.ts wicket deploy` from vps-deploy, the web build only. See [the brief](briefs/done/44-a-long-row-keeps-its-failure-word-on-the-line.md).

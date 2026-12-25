@@ -44,7 +44,7 @@ values moved.
 
 - Calls per app and Waiting are tables. Under a 380 px page their cells take 8 px of side padding (12 at the ends).
 - Recent calls follows its own card's width, by a container query: a table from 620 px (12 px cell padding under
-  676), list rows below that, in two lines from 480 px.
+  796, more than any card has today), list rows below that, in two lines from 480 px.
 - The OK and Cancelled columns are regular weight; only a non-zero Failed is bold and red.
 - A call that never started shows `not started`, muted, in its Model and Ran cells. A running call with no model yet
   keeps `Not chosen yet`.
