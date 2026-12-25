@@ -1,4 +1,4 @@
-# house-style 1.11.1 (vendored)
+# house-style 1.11.2 (vendored)
 
 This directory is a copy of house-style, the shared ESLint, Prettier, TypeScript,
 knip and dependency-cruiser configs of the house repos. It is generated: do not
@@ -6,9 +6,9 @@ edit these files. To upgrade, run `npm run house-style:sync -- <tag>`, then foll
 the upgrade notes. `npm run house-style:sync -- --check` says whether the copy
 still matches its commit.
 
-- **Version:** 1.11.1
+- **Version:** 1.11.2
 - **Source:** the `my-personal-skills` repository, folder `house-style/`
-- **Commit:** `a77e522d53e0fbd1534845d563cf5d3478765605`
+- **Commit:** `e98ab27b189f4398d03c70def85a86dd0d7f1237`
 - **Upgrade notes:** `house-style/CHANGELOG.md` in the same repository (copied here as `CHANGELOG.md`)
 
 | File | What it is |
