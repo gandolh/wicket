@@ -1,36 +1,51 @@
 # Wicket
 
-One queue for every LLM call a small set of self-hosted apps makes. It holds the Ollama key, puts every call in one first-come-first-served line with a ticket number, and runs one call at a time.
+One queue in front of one LLM, for a handful of self-hosted apps. The apps send their chat calls to Wicket; it holds the
+Ollama Cloud key, gives every call a ticket number and runs them one at a time.
 
 <p align="center">
-  <img src="docs/images/hero.webp" width="100%" alt="The Wicket queue page: a card reading Now serving 3, 2 waiting, with the running call from just-a-bot to gpt-oss:120b and a Force close button, a Waiting card with tickets 4 and 5 and a Clear queue button, and beside them Calls per app for the last 24 hours and two recent calls, one failed and one OK">
+  <img src="docs/images/hero.webp" width="100%" alt="The queue page: a card reading Now serving 3, 2 waiting, with the running call from just-a-bot and a Force close button; tickets 4 and 5 under Waiting with a Clear queue button; beside them the calls per app for the last 24 hours and two recent calls, one failed on quota and one OK">
 </p>
 
-**Status:** Personal tool, built 2026-11-04 and running on the owner's VPS; the last rollout the corpus records was on 2026-11-28. Since then the colour mode's own key, the shared theme library and a pass over the page's wording are built on `main` and wait for a deploy; the images show `main` on 2026-12-06. Today one app calls it, just-a-bot, the owner's Discord bot. Putting it on a VPS is in [docs/owner-setup.md](docs/owner-setup.md).
+**Status:** Personal tool, live since November 2026 on its owner's server. One app calls it today, the Discord bot
+just-a-bot. A small docs site builds from this repo and isn't published yet.
 
 A wicket is the small door in a big gate that lets people through one at a time.
 
 ## What it does
 
-- Takes chat calls from apps over HTTP, each app with its own bearer token, and answers with a ticket number: "you're number 14, now serving 12".
-- Runs one call at a time, in ticket order, on Ollama Cloud. When the cloud fails (an error, a timeout, a spent quota), the call fails with the reason and the next ticket runs.
-- Keeps a record of every call with counts and timings only: the app, the ticket, the model, the wait, the run time and how it ended. Never the prompt or the answer.
-- Shows the queue on a page behind sign-in, with **Force close** for a stuck call and **Clear queue** for everything waiting.
-- Serves a small Prometheus `/metrics` on the box's loopback.
+- An app posts messages with its own bearer token and gets a ticket back: you're number 14, now serving 12.
+- Calls run in ticket order, one at a time. If the cloud answers with an error, runs out of quota or takes too long,
+  that call fails with the reason and the next one starts.
+- Every call leaves a record of who asked, how long it waited, how long it ran and how it ended. The prompt and the
+  answer are never written down.
+- The page, behind sign-in, shows the line as it moves. You can force close a stuck call or clear everyone who waits.
+- Prometheus can read `/metrics` from the same machine, and only from there.
 
-Without it, every app keeps its own copy of the key and two apps calling at once compete for one quota with nobody seeing it. Callers never choose a model, there is no model on the box, and there are no priorities or streaming. The queue lives in memory, so a restart cancels whatever waits.
+Without a queue, each app carries a copy of the key and two of them can spend the same quota at once without anyone
+noticing. Wicket stays small on purpose. Callers can't pick a model or a priority, answers don't stream, and no model
+runs on the server. The line lives in memory, so a restart cancels whoever was waiting.
 
 ## Screenshots
 
-| Clear queue asks first | After a force close |
+| Clearing the queue asks first | After a force close |
 |---|---|
-| ![The Clear the queue? dialog: the 2 waiting tickets are dropped and their apps see them as cancelled; the running call goes on, use Force close for that; Cancel and Clear queue buttons](docs/images/clear-queue-confirm.webp) | ![The queue page after Force close: a "Force closed ticket 3" note, nothing running, nobody waiting, and the recent calls show tickets 3 to 5 cancelled, ticket 2 failed and ticket 1 OK](docs/images/after-force-close.webp) |
+| ![The dialog Clear the queue?: the 2 waiting tickets are dropped and their apps see them as cancelled, the running call goes on](docs/images/clear-queue-confirm.webp) | ![The page in the dark theme after ticket 3 was force closed: nothing runs, nobody waits, and the recent calls list tickets 3 to 5 as cancelled](docs/images/after-force-close.webp) |
 
-The app, prompts and account are dummies, and the calls went to a stand-in for the cloud that sends nothing anywhere. How each image was made: [docs/images/shots.md](docs/images/shots.md).
+<p align="center">
+  <img src="docs/images/phone.webp" width="38%" alt="The queue page on a phone: now serving, the running call, the waiting tickets and the calls per app in one column">
+</p>
+
+The account and the calls are dummies, and the "cloud" was a script on the same machine.
+[docs/images/shots.md](docs/images/shots.md) has the recipe.
 
 ## How it works
 
-Three npm workspaces. `shared` is the API contract as zod schemas. `server` is a Fastify API with SQLite for the records and the accounts; it holds the queue and talks to Ollama. `web` is the React page, which polls the API. On a VPS it runs as one container, and every call goes out to Ollama Cloud. More in [docs/architecture.md](docs/architecture.md).
+`shared` holds the API contract as zod schemas. `server` is a Fastify API that keeps the queue in memory, writes the
+records to SQLite and talks to Ollama Cloud. `web` is a React page that polls the API. In production the API is one
+container.
+
+An app makes two calls:
 
 ```bash
 curl -X POST "$WICKET_URL/v1/jobs" -H "Authorization: Bearer $WICKET_TOKEN" \
@@ -42,39 +57,43 @@ curl "$WICKET_URL/v1/jobs/<id>?wait=25" -H "Authorization: Bearer $WICKET_TOKEN"
 # {"id":"…","ticket":14,"nowServing":14,"position":0,"status":"done","result":{"text":"Hi!","model":"gpt-oss:120b"}}
 ```
 
-The full contract is in [corpus/wiki/api.md](corpus/wiki/api.md).
+The second one waits up to 25 seconds for the answer, so an app doesn't have to poll. The whole contract is in
+[corpus/wiki/api.md](corpus/wiki/api.md), and [docs/architecture.md](docs/architecture.md) follows one call through the
+parts.
 
 ## Run it locally
 
-Requires Node 26 or later. Answers need an Ollama Cloud key in `OLLAMA_API_KEY`; without one, every call fails with that reason and the rest still works.
+You need Node 26 or later. Real answers also need an Ollama Cloud key in `OLLAMA_API_KEY`. Without one, every call fails
+and says so, and everything else works.
 
 ```bash
 npm install
-cp .env.example .env            # then fill WICKET_APP_TOKENS, and OLLAMA_API_KEY if you have one
-npm run seed -w @wicket/server  # your local account; asks for a username and password
-npm run dev                     # API on 127.0.0.1:8808, page on http://localhost:5179/wicket/
+cp .env.example .env            # fill WICKET_APP_TOKENS, and OLLAMA_API_KEY if you have one
+npm run seed -w @wicket/server  # makes your local account, asks for a username and password
+npm run dev
 ```
 
-Full setup, the settings, tests, "Sign in with Ward" and the container check: [docs/getting-started.md](docs/getting-started.md).
+The page is at <http://localhost:5179/wicket/> and the API at `127.0.0.1:8808`.
+[docs/getting-started.md](docs/getting-started.md) covers the settings, a first call, the tests, sign-in with Ward and
+the container.
 
 ## Project layout
 
 | Path | What lives there |
 |---|---|
-| `shared/` | The API contract as zod schemas |
-| `server/` | The Fastify API: queue, providers, records, sign-in, `/metrics` |
-| `web/` | The queue page (React, Vite) |
-| `infrastructure/` | The API's Dockerfile and compose file |
-| `docs/` | Guides and the images used here |
-| `docs-site/` | The Docusaurus docs site, built from the corpus and the code |
-| `corpus/` | The project wiki: decisions, status, the briefs that built it |
+| `shared/` | The API contract |
+| `server/` | The queue, the call to the cloud, the records, sign-in and `/metrics` |
+| `web/` | The queue page |
+| `infrastructure/` | The API's Dockerfile and compose files |
+| `docs/` | Guides, and the images used here |
+| `docs-site/` | A Docusaurus site built from the wiki and the code |
+| `corpus/` | The project's wiki and the briefs that built it |
 
 ## Docs
 
-- [docs/](docs/README.md): guides, the architecture diagram and the images used here
-- [docs/owner-setup.md](docs/owner-setup.md): putting Wicket on a VPS, and everything the deploy stack needs
-- Docs site: `npm run docs` builds it into `docs-site/dist` (not deployed yet)
-- [Project wiki](corpus/index.md): decisions, glossary, the API contract, status and the briefs that built it
+- [docs/](docs/README.md): the guides and the architecture diagram
+- [docs/owner-setup.md](docs/owner-setup.md): putting it on a server
+- [corpus/](corpus/index.md): decisions, glossary, the API contract and where things stand
 
 ## License
 
