@@ -578,3 +578,7 @@ The cells of Recent calls take 12 px of side space in every card under 796 px, t
 
 What task 44 left, with the width at which the table would have to start. It needs a drawing first. See
 [the todo](todos/a-long-row-is-cut-in-two-window-widths.md).
+
+## [2026-12-25] maintenance | ward-auth 1.4.0
+
+`server/vendor/ward/` and `web/vendor/ward/` hold ward-auth 1.4.0, byte for byte the libraries repository's copy. No code of Wicket changed. Both guards keep the one `guardedPath`, which answers 401 for an unknown API path also when the page is served at `/` ([sign-in.md](wiki/sign-in.md)). A session answer that isn't JSON, such as a proxy's own page, shows "Wicket can't be reached" with Try again. It deploys with the next change.

@@ -1,5 +1,5 @@
 ---
-summary: Who gets into which route, as built 2026-11-04. The vendored ward-auth 1.3.0 as the session guard (cookie wicket_session on /wicket-api, rename off, no sign-up); the two families of routes (app tokens for /v1/jobs, sessions for /v1/queue and /v1/records) and why neither opens the other; why sessions may write here unlike brief-board, and the Origin check on the two admin writes; the 401 rewritten into the API's error shape; /metrics refused through a proxy; accounts and the seed; the settings.
+summary: Who gets into which route, as built 2026-11-04. The vendored ward-auth 1.4.0 as the session guard (cookie wicket_session on /wicket-api, rename off, no sign-up); the two families of routes (app tokens for /v1/jobs, sessions for /v1/queue and /v1/records) and why neither opens the other; why sessions may write here unlike brief-board, and the Origin check on the two admin writes; the 401 rewritten into the API's error shape; /metrics refused through a proxy; accounts and the seed; the settings.
 updated: 2026-11-11
 ---
 
@@ -14,7 +14,7 @@ for callers"). The code wins where this page and it disagree:
 ## The two guards
 
 - **The session guard** is the vendored `wardAuth` plugin
-  (`server/vendor/ward/`, ward-auth 1.3.0, vendored 2026-12-21 with the Ward
+  (`server/vendor/ward/`, ward-auth 1.4.0, vendored 2026-12-25 with the Ward
   repo's `npm run vendor`; first vendored as 0.7.0 on 2026-11-04), registered
   before any route. Cookie `wicket_session`, path `/wicket-api` (the
   browser-visible prefix, `WICKET_API_PREFIX`), `SameSite=Lax`, auth routes
@@ -30,7 +30,8 @@ for callers"). The code wins where this page and it disagree:
 token gets 401 there. Everything else under `/v1` and `/auth` needs a session,
 so an app token can't reach the admin routes. `/v1/health` and `/metrics` are
 open; paths outside `/v1` and `/auth` (the page's files, a 404) are open so
-the login page loads.
+the login page loads. Both guards decide on `guardedPath`, not on the plugin's `path` argument: with the page
+served at `/` the page's wildcard matches an unknown API path, and that path answers 401 too.
 
 ## Sessions may write here
 
