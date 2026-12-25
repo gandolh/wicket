@@ -4,6 +4,17 @@ house-style's versions, newest first. Each section is the upgrade note for a
 repo moving to that version: what changed, and what to fix before syncing it.
 Tags are `house-style-v<version>`.
 
+## 1.11.2 (2026-12-22)
+
+Fixes `check-models`, where two runs of TLC at once could write the same file in the system's temporary folder and one
+ended in "did not finish". Each run has a temporary folder of its own now. No rule, preset, pin or `houseStyle()`
+default changed.
+
+To move a repo from 1.11.1:
+
+1. `npm run house-style:sync -- house-style-v1.11.2`.
+2. Drop a `JAVA_TOOL_OPTIONS=-Djava.io.tmpdir=...` put in front of a model run for this.
+
 ## 1.11.1 (2026-12-22)
 
 Fixes rule 11 in `check-base-ui`, which missed three kinds of native dialog. No rule, preset, pin or `houseStyle()` default
