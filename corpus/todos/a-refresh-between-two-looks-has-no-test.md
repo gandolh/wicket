@@ -1,11 +1,13 @@
 ---
 title: A refresh between two looks has no test
 created: 2026-12-25
-status: open
+status: promoted
 tags: [web]
 ---
 
 # A refresh between two looks has no test
+
+Promoted on 2026-12-27 to [task 47](../briefs/todo/47-a-refresh-between-two-looks-has-its-test.md).
 
 `tick` in `web/src/usePolling.ts` starts with `clearTimeout(timer)`. Take that line out and every test still passes.
 

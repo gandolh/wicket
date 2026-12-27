@@ -1,11 +1,14 @@
 ---
 title: A long row of Recent calls is still cut in two ranges of window width
 created: 2026-12-25
-status: open
+status: promoted
 tags: [web, design]
 ---
 
 # A long row of Recent calls is still cut in two ranges of window width
+
+Promoted on 2026-12-27 to [task 46](../briefs/blocked/46-a-card-too-narrow-for-its-longest-row-shows-the-list.md)
+(waits for its drawing).
 
 In windows of 670 to 748 and of 1054 to 1132 px the longest row of Recent calls runs out of its card. Short rows never
 do. It was so before [task 44](../briefs/done/44-a-long-row-keeps-its-failure-word-on-the-line.md), which mended every

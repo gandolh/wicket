@@ -582,3 +582,15 @@ What task 44 left, with the width at which the table would have to start. It nee
 ## [2026-12-25] maintenance | ward-auth 1.4.0
 
 `server/vendor/ward/` and `web/vendor/ward/` hold ward-auth 1.4.0, byte for byte the libraries repository's copy. No code of Wicket changed. Both guards keep the one `guardedPath`, which answers 401 for an unknown API path also when the page is served at `/` ([sign-in.md](wiki/sign-in.md)). A session answer that isn't JSON, such as a proxy's own page, shows "Wicket can't be reached" with Try again. It deploys with the next change.
+
+## [2026-12-27] todo | Tasks 46 to 47 filed: the open todos become briefs
+
+The owner had the Backlog's open todos read on 2026-12-27 and asked for every item to be built, with two rules: stored
+data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
+code before it became a brief. Nothing was built.
+
+- [Task 46](briefs/blocked/46-a-card-too-narrow-for-its-longest-row-shows-the-list.md), waits for its drawing, A card
+  too narrow for its longest row shows the list instead of the table: Recent calls is a list in every card narrower
+  than 699 px, so no row runs out of it.
+- [Task 47](briefs/todo/47-a-refresh-between-two-looks-has-its-test.md), A refresh between two looks is held by a
+  test: a test holds that a refresh doesn't make the queue page ask twice as often.
