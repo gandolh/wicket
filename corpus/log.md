@@ -589,7 +589,7 @@ The owner had the Backlog's open todos read on 2026-12-27 and asked for every it
 data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
 code before it became a brief. Nothing was built.
 
-- [Task 46](briefs/todo/46-a-card-too-narrow-for-its-longest-row-shows-the-list.md), waits for its drawing, A card
+- [Task 46](briefs/done/46-a-card-too-narrow-for-its-longest-row-shows-the-list.md), waits for its drawing, A card
   too narrow for its longest row shows the list instead of the table: Recent calls is a list in every card narrower
   than 699 px, so no row runs out of it.
 - [Task 47](briefs/done/47-a-refresh-between-two-looks-has-its-test.md), A refresh between two looks is held by a
@@ -601,6 +601,10 @@ Two tests hold the `clearTimeout` at the start of `tick` in `usePolling`: one fo
 
 ## [2026-12-27] unblocked | Task 46: the owner's yes to the drawing
 
-[Task 46](briefs/todo/46-a-card-too-narrow-for-its-longest-row-shows-the-list.md) is free to build. The table starts
+[Task 46](briefs/done/46-a-card-too-narrow-for-its-longest-row-shows-the-list.md) is free to build. The table starts
 at a card of 712 px, not at the 699 px the brief first named. The pictures, their README and the sketch are in
 `design/46-a-card-too-narrow-for-its-longest-row-shows-the-list/`. Moved from `blocked/` to `todo/`.
+
+## [2026-12-27] done | Task 46: a card too narrow for its longest row shows the list
+
+Recent calls is a table only in a card of 712 px or more, where it was 620. In windows of 670 to 761 and of 1054 to 1145 px it is now the list that narrower cards already show, so the word after Failed is no longer cut. At 1280 and 390 px the page is the same picture. A browser test holds the widths. A longer app or model name can still be too wide for the table; the brief has the numbers. Owner step: `node cli.ts wicket deploy` from vps-deploy, the web build only. See [the brief](briefs/done/46-a-card-too-narrow-for-its-longest-row-shows-the-list.md).

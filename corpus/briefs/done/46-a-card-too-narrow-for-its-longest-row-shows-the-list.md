@@ -74,3 +74,49 @@ All settled. None is open.
 - At 1280 and 390 px the page is the same picture before and after.
 - `web/src/QueueView.test.tsx` passes unchanged, and so does `npm run test:e2e -w @wicket/web`.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-27)
+
+Recent calls is a table only in a card of 712 px or more. Cards of 620 to 711 px now show the list, which is every
+window of 670 to 761 and of 1054 to 1145 px. The word that says why a call failed is no longer cut there. Two class
+names in `web/src/QueueView.tsx` changed, and `docs/design.md` says the new number.
+
+**Every window from 320 to 1400 px, one by one, where a row is wider than its card.** Light and dark gave the same
+numbers, and each width showed exactly one of the two layouts, before and after.
+
+| Calls | Before | After |
+|---|---|---|
+| the long row | 670-738, 1054-1122 | none |
+| brief 44's four | 670-744, 1054-1128 | none |
+| the drawing's four | 670-746, 1054-1130 | none |
+| short rows | none | none |
+| the brief's widest: 12 min wait, 10 min run, one never started, five-digit ticket | 670-761, 1054-1145 | none |
+| the long row, a model name of 16 letters | 670-770, 1054-1154 | 762-770, 1146-1154 |
+
+**What the table needs,** measured again with the app `just-a-bot`: 689, 697, 703, 705 and 712 px, the brief's own
+numbers. The widest case fills the card of 712 px exactly.
+
+**What still runs out of its card:**
+
+- A model name of 16 letters. The long row then needs 721 px, and with the widest cells beside it 744, which is more
+  than the 726 px of the card at 1280.
+- An app name longer than `just-a-bot`, on top of the widest cells: `paper-mill` needs 714 px, a name of 13 letters
+  741, one of 17 letters 766.
+- On top of the widest cells, a wait or a run of ten hours or more (714 px each) or a ticket of six digits (720).
+
+**Beside the drawing:** the seven pictures and the built page show no difference beyond the pictures' own compression,
+so there is none to name. The README there gives the windows as 670 to 750 and 1054 to 1132 px, which is the sketch's
+699; with 712 they end at 761 and 1145.
+
+**At 1280 and at 390 px** the whole page is the same file byte for byte before and after, in light and dark, with each
+of the six sets of calls.
+
+`web/e2e/recent-calls.spec.ts` is new. It holds that the widest calls stay inside their card and that each width shows
+one layout, the right one, on both sides of every change. It fails on the old widths, on 699, 711 and 713, when only one
+of the two widths changes, when the window's width decides, and with 16 px beside the cells. It runs with
+`npm run test:e2e -w @wicket/web`, not with `npm run check`.
+
+`web/src/QueueView.test.tsx` passes unchanged. `npm run test:e2e -w @wicket/web` and `npm run check` exit 0. Not run:
+Firefox, Safari, the image build.
+
+Owner step: `node cli.ts wicket deploy` from vps-deploy, the web build only.
