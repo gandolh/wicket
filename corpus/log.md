@@ -592,5 +592,9 @@ code before it became a brief. Nothing was built.
 - [Task 46](briefs/blocked/46-a-card-too-narrow-for-its-longest-row-shows-the-list.md), waits for its drawing, A card
   too narrow for its longest row shows the list instead of the table: Recent calls is a list in every card narrower
   than 699 px, so no row runs out of it.
-- [Task 47](briefs/todo/47-a-refresh-between-two-looks-has-its-test.md), A refresh between two looks is held by a
+- [Task 47](briefs/done/47-a-refresh-between-two-looks-has-its-test.md), A refresh between two looks is held by a
   test: a test holds that a refresh doesn't make the queue page ask twice as often.
+
+## [2026-12-27] done | Task 47: a refresh between two looks is held by a test
+
+Two tests hold the `clearTimeout` at the start of `tick` in `usePolling`: one for a refresh between two looks, one for a tab that is hidden and shown again between two looks. Without the line both fail, with extra looks at 2.1 and 4.2 seconds. The hook is unchanged and nothing differs on the page. No deploy. See [the brief](briefs/done/47-a-refresh-between-two-looks-has-its-test.md).

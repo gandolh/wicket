@@ -104,6 +104,26 @@ describe("usePolling", () => {
     expect(result.current.data).toBe(2);
   });
 
+  it("keeps to one look every two seconds after a refresh between two looks", async () => {
+    const { result } = renderHook(() => usePolling(load, EVERY_MS));
+    await pass(1_000);
+    act(() => result.current.refresh());
+
+    await pass(4_200);
+    expect(asked).toEqual([0, 1, 3.1, 5.2]);
+  });
+
+  it("keeps to one look every two seconds after the tab is left and back between two looks", async () => {
+    renderHook(() => usePolling(load, EVERY_MS));
+    await pass(500);
+    showTab(false);
+    await pass(500);
+    showTab(true);
+
+    await pass(4_200);
+    expect(asked).toEqual([0, 1, 3.1, 5.2]);
+  });
+
   it("asks nothing more once the page is gone", async () => {
     const { unmount } = renderHook(() => usePolling(load, EVERY_MS));
     await pass(50);

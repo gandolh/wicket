@@ -48,3 +48,21 @@ All settled. None is open.
 - The outcome has both failures from step 2, with the times they printed.
 - The five tests that exist pass unchanged, and `git diff --stat` names the test file alone.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-27)
+
+Two tests in `web/src/usePolling.test.tsx` hold the line. One refreshes at second 1. The other hides the tab at
+second 0.5 and shows it again at second 1. Both compare the whole list of times by second 5.2.
+
+With `clearTimeout(timer)` taken out of `tick`, both failed with the same list, and the five older tests still passed:
+
+| Test | Expected | Printed without the line |
+| --- | --- | --- |
+| a refresh between two looks | 0, 1, 3.1, 5.2 | 0, 1, 2.1, 3.1, 4.2, 5.2 |
+| the tab left and back between two looks | 0, 1, 3.1, 5.2 | 0, 1, 2.1, 3.1, 4.2, 5.2 |
+
+The looks at 2.1 and 4.2 are the old timer's own chain. The line is back, `web/src/usePolling.ts` has no diff, and the
+test file is the only code file changed. The five older tests are as they were.
+
+`npm run check` exits 0, with 316 tests. Not run: the Playwright specs, a browser walk and the image build, since only
+a test changed. Nothing to deploy.
