@@ -1,6 +1,8 @@
 # Task 46: A card too narrow for its longest row shows the list instead of the table
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** design/46-a-card-too-narrow-for-its-longest-row-shows-the-list/, approved 2026-12-27. The table starts at
+a card of 712 px, not at the 699 px the brief first named. Where a number here and the drawing differ, the drawing
+wins.
 
 **Depends on:** none.
 
@@ -18,8 +20,10 @@ In windows of 670 to 748 and of 1054 to 1132 px, a long row of Recent calls is w
 why a call failed is cut at the edge, and the card scrolls sideways. Short rows never do it.
 
 The table starts at a card of 620 px and the list is shown below that (`web/src/QueueView.tsx:206` and `:236`, both
-`@min-[620px]`). The longest row needs 699 px with 12 px beside each cell, so cards of 620 to 698 px are too narrow
-for it. Measured by the builder of brief 44, who left it because the list is another layout there than the drawn one.
+`@min-[620px]`). The longest row of that day needed 699 px with 12 px beside each cell, so cards of 620 to 698 px are too narrow
+for it. Measured again for the drawing on 2026-12-27: a column is as wide as its widest cell in any row, so rows add up.
+One long row needs 689 px, with a wait of 12 minutes 697, with a call that never started as well 703, with a run of 10
+minutes 705, and a ticket of five digits 7 px more. Measured by the builder of brief 44, who left it because the list is another layout there than the drawn one.
 A long row has yesterday's date, a time with PM, a wait of more than a minute and "Wrong format".
 
 ## To draw first
@@ -37,7 +41,8 @@ second.
 
 All settled. None is open.
 
-- **The table starts at a card of 699 px,** the first width at which nothing is cut. Below it stands today's list,
+- **The table starts at a card of 712 px** (705 and 7, from the measurements above; the owner's yes of 2026-12-27 was
+  for this number). Up to 726 px the page at 1280 px stays as it is, because the card is 726 px wide there. Below it stands today's list,
   with no new layout and no new word.
 - **The card's width decides, not what its rows hold.** A page that changes its layout when a long call comes in would
   jump every few seconds.
@@ -64,6 +69,8 @@ All settled. None is open.
 
 - The built page is captured beside the pictures of the drawing, and the outcome names every difference.
 - In the second sweep no row is wider than its card at any width, and exactly one of the two layouts shows at each.
+  This holds for the default model name of 12 letters: with a name of 16 letters the table needs 721 px, and the
+  outcome says so.
 - At 1280 and 390 px the page is the same picture before and after.
 - `web/src/QueueView.test.tsx` passes unchanged, and so does `npm run test:e2e -w @wicket/web`.
 - `npm run check` exits 0.

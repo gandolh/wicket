@@ -1,0 +1,20 @@
+--- a/web/src/QueueView.tsx
++++ b/web/src/QueueView.tsx
+@@ -203,7 +203,7 @@
+   if (records.length === 0) return <EmptyRow>No calls yet.</EmptyRow>;
+   return (
+     <div className="@container">
+-      <Table className="hidden @min-[620px]:block @max-[796px]:[&_td]:px-3 @max-[796px]:[&_th]:px-3">
++      <Table className="hidden @min-[699px]:block @max-[796px]:[&_td]:px-3 @max-[796px]:[&_th]:px-3">
+         <thead>
+           <tr>
+             <Th>Finished</Th>
+@@ -233,7 +233,7 @@
+           ))}
+         </tbody>
+       </Table>
+-      <ul className="m-0 list-none p-0 @min-[620px]:hidden">
++      <ul className="m-0 list-none p-0 @min-[699px]:hidden">
+         {records.map((record) => (
+           <li
+             key={record.id}
