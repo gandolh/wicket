@@ -48,7 +48,7 @@ shows the queue. Read [corpus/index.md](corpus/index.md) first.
   keep it passing.
 - **No CI.** Don't add GitHub Actions, runners or other GitHub-specific
   automation.
-- **No pushes.** Commit locally. The owner pushes.
+- **Builders commit locally.** Pushing is the controller's job, after a secret scan.
 - **Deploys, Ward registration and git hooks are owner steps.** Write the exact
   commands down in `docs/owner-setup.md` and hand them over.
 - **Don't pull models or run benchmarks** on a shared machine without the
