@@ -608,3 +608,8 @@ at a card of 712 px, not at the 699 px the brief first named. The pictures, thei
 ## [2026-12-27] done | Task 46: a card too narrow for its longest row shows the list
 
 Recent calls is a table only in a card of 712 px or more, where it was 620. In windows of 670 to 761 and of 1054 to 1145 px it is now the list that narrower cards already show, so the word after Failed is no longer cut. At 1280 and 390 px the page is the same picture. A browser test holds the widths. A longer app or model name can still be too wide for the table; the brief has the numbers. Owner step: `node cli.ts wicket deploy` from vps-deploy, the web build only. See [the brief](briefs/done/46-a-card-too-narrow-for-its-longest-row-shows-the-list.md).
+
+## [2026-12-31] maintenance | mise.toml beside .nvmrc
+
+`mise.toml` names Node 26.15.0 beside `.nvmrc`, because mise doesn't read that file by itself. `mise install` and
+`nvm install` now give the same Node, and a change of the version changes both files.
